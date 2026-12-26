@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Logdiff - local ADIF log differ</title><link rel="stylesheet" href="./style.css"></head><body>
+<header><span class="eyebrow">LOCAL LOG TOOLING / PROTOTYPE 0.1</span><h1>Logdiff</h1><p>Compare two bounded ADIF logs on this machine and export the difference as CSV or JSON.</p></header>
+<main class="lab-layout">
+<div class="source-column">
+<section id="source-panel" class="panel"><h2>Choose two ADIF logs</h2><label class="file-label">ADIF file A (.adi)<input id="file-a" type="file" aria-label="ADIF file A" accept=".adi,.adif,text/plain"></label><label class="file-label">ADIF file B (.adi)<input id="file-b" type="file" aria-label="ADIF file B" accept=".adi,.adif,text/plain"></label><p class="note">Each file is bounded at 2 MiB and 2,000 QSO records. This bounded profile expects printable-ASCII ADIF with an &lt;eoh&gt; header terminator and &lt;eor&gt;-separated records; CALL, QSO_DATE and TIME_ON key every record. Parsing happens locally and no file content is uploaded.</p><button id="example">Load the synthetic demo log pair</button><div id="status" role="status">No logs loaded.</div><div id="error" class="error" role="alert" hidden></div></section>
+<section class="panel"><h3>How the differ is keyed</h3><p class="note">A QSO key is the callsign plus the UTC QSO_DATE and TIME_ON. Records sharing a key are treated as the same QSO even when other fields differ, and field-level edits between matched records are not reported. Records that appear more than once in one file are listed in that file's DUPLICATES section with their occurrence numbers.</p></section>
+</div>
+<div class="charts-column">
+<section id="differ-panel" class="panel" hidden><h2>Difference report</h2><dl id="differ-summary" aria-label="Bounded set-difference summary"></dl><div id="differ-table-wrapper"><table id="differ-table"></table></div><p id="differ-note" class="note"></p><button id="export-csv" disabled>Download difference CSV</button> <button id="export-json" disabled>Download difference JSON</button><p class="note">This is not an on-air log, not a checker for contest or award credits, and not evidence that any radio transmission or reception occurred. The bundled demo pair is synthetic software-generated data labelled as demo data in its comment fields.</p></section>
+</div>
+</main><footer>Feasibility prototype for comparing ADIF log exports; ADIF is the Amateur Data Interchange Format. Processing stays on this machine.</footer>
+<script type="module" src="./spikes/002-app/app.mjs"></script>
+</body></html>

@@ -1,0 +1,362 @@
+// Bounded ADIF (.adi) log parsing and QSO set differencing for amateur-radio
+// log files. Deterministic text processing on user-supplied files; nothing
+// here receives, transmits or validates any radio signal.
+//
+// Profile: printable ASCII only, one <eoh> header terminator, <eor>-separated
+// records, field-length headers like <CALL:5>W1AW, at most 2000 records and
+// 2 MiB per file. One invalid record rejects the whole file with its record
+// number, like the bounded S1P and batch parsers in the other prototypes.
+export const MAX_ADIF_BYTES = 2 * 1024 * 1024;
+export const MAX_RECORDS = 2000;
+export const MAX_FIELD_LENGTH = 4096;
+export const MIN_KEY_YEAR = 1900;
+export const MAX_KEY_YEAR = 2099;
+export const SECTION_ORDER = ['onlyInA', 'onlyInB', 'duplicatesInA', 'duplicatesInB'];
+export const SECTION_LABELS = {
+  onlyInA: 'ONLY IN A',
+  onlyInB: 'ONLY IN B',
+  duplicatesInA: 'DUPLICATES IN A',
+  duplicatesInB: 'DUPLICATES IN B'
+};
+export const SECTION_CSV_NAMES = {
+  onlyInA: 'only_in_a',
+  onlyInB: 'only_in_b',
+  duplicatesInA: 'duplicates_in_a',
+  duplicatesInB: 'duplicates_in_b'
+};
+
+export const DIFF_LIMITATIONS = [
+  'Differences are keyed by callsign plus UTC QSO_DATE and TIME_ON only; records sharing a key are treated as the same QSO even when their band, mode or other fields differ, and field-level edits between matched records are not reported.',
+  'Every record must carry CALL, QSO_DATE and TIME_ON to be keyed; a record without a complete key is rejected with its record number instead of being guessed.',
+  'Parsing and differencing run locally on the supplied files; no file content is uploaded by this prototype.',
+  'The bundled demo logs are synthetic, software-generated files labelled as demo data; they are not on-air contacts, contest results or reception records.',
+  'This tool is not an on-air log, not a checker for contest or award credits, and not evidence that any radio transmission or reception occurred.'
+];
+
+function assertAscii(text) {
+  for (const ch of text) {
+    const code = ch.codePointAt(0);
+    if (code > 126 || (code < 32 && code !== 9 && code !== 10 && code !== 13)) {
+      throw new TypeError('ADIF input must use permitted printable ASCII characters.');
+    }
+  }
+}
+
+function parseFields(chunk, label) {
+  const fields = {};
+  const repeatedFieldTags = [];
+  let at = 0;
+  while (at < chunk.length) {
+    while (at < chunk.length && /\s/.test(chunk[at])) at += 1;
+    if (at >= chunk.length) break;
+    if (chunk[at] !== '<') {
+      throw new TypeError(`${label}: ADIF record fields must start with a <tag> marker.`);
+    }
+    const close = chunk.indexOf('>', at + 1);
+    if (close === -1) {
+      throw new TypeError(`${label}: the field tag starting at character ${at + 1} is missing its closing >.`);
+    }
+    const tagBody = chunk.slice(at + 1, close);
+    const colon = tagBody.indexOf(':');
+    const tag = colon === -1 ? tagBody : tagBody.slice(0, colon);
+    const lengthText = colon === -1 ? null : tagBody.slice(colon + 1);
+    if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(tag)) {
+      throw new TypeError(`${label}: "${tag || '<empty>'}" is not a supported ADIF field tag name.`);
+    }
+    let length = null;
+    if (lengthText !== null) {
+      if (!/^\d+$/.test(lengthText)) {
+        throw new TypeError(`${label}: the ${tag} field length "${lengthText}" must be a nonnegative integer.`);
+      }
+      length = Number(lengthText);
+      if (length > MAX_FIELD_LENGTH) {
+        throw new RangeError(`${label}: the ${tag} field declares ${length} characters, beyond the bounded ${MAX_FIELD_LENGTH}-character field limit.`);
+      }
+    }
+    let value = '';
+    if (length !== null) {
+      const start = close + 1;
+      const end = start + length;
+      if (end > chunk.length) {
+        throw new TypeError(`${label}: the ${tag} field declares ${length} characters but only ${chunk.length - start} remain in the record.`);
+      }
+      value = chunk.slice(start, end);
+      if (value.includes('<')) {
+        throw new TypeError(`${label}: the ${tag} value contains a field marker; the declared length does not match the record layout.`);
+      }
+      at = end;
+    } else {
+      at = close + 1;
+    }
+    const upper = tag.toUpperCase();
+    if (Object.hasOwn(fields, upper)) repeatedFieldTags.push(upper);
+    else fields[upper] = value;
+  }
+  return {fields, repeatedFieldTags};
+}
+
+function requiredCallsign(value, label) {
+  if (typeof value !== 'string' || !value.trim()) {
+    throw new TypeError(`${label}: a nonempty CALL field is required to key every QSO.`);
+  }
+  const call = value.trim().toUpperCase();
+  if (!/^[A-Z0-9/\-.]+$/.test(call)) {
+    throw new TypeError(`${label}: the CALL value "${call}" uses characters outside the bounded callsign set (letters, digits, /, - and .).`);
+  }
+  return call;
+}
+
+function requiredQsoDate(value, label) {
+  if (typeof value !== 'string' || !/^\d{8}$/.test(value)) {
+    throw new TypeError(`${label}: QSO_DATE must be exactly eight digits in YYYYMMDD form for UTC keying.`);
+  }
+  const year = Number(value.slice(0, 4));
+  const month = Number(value.slice(4, 6));
+  const day = Number(value.slice(6, 8));
+  if (year < MIN_KEY_YEAR || year > MAX_KEY_YEAR) {
+    throw new RangeError(`${label}: QSO_DATE year ${year} is outside the bounded keying range of ${MIN_KEY_YEAR}-${MAX_KEY_YEAR}.`);
+  }
+  const stamp = new Date(Date.UTC(year, month - 1, day));
+  if (stamp.getUTCMonth() !== month - 1 || stamp.getUTCDate() !== day) {
+    throw new TypeError(`${label}: QSO_DATE ${value} is not a real calendar date.`);
+  }
+  return value;
+}
+
+function requiredTimeOn(value, label) {
+  if (typeof value !== 'string' || !/^\d{4}$/.test(value) && !/^\d{6}$/.test(value)) {
+    throw new TypeError(`${label}: TIME_ON must be four digits (HHMM) or six digits (HHMMSS) of UTC time.`);
+  }
+  const six = value.length === 4 ? `${value}00` : value;
+  const hours = Number(six.slice(0, 2));
+  const minutes = Number(six.slice(2, 4));
+  const seconds = Number(six.slice(4, 6));
+  if (hours > 23 || minutes > 59 || seconds > 59) {
+    throw new RangeError(`${label}: TIME_ON ${value} is not a valid UTC clock time.`);
+  }
+  return six;
+}
+
+function optionalExportText(value, name, label) {
+  if (typeof value !== 'string' || !value.trim()) return null;
+  const text = value.trim();
+  if (text.length > 24 || !/^[A-Za-z0-9/\-.]+$/.test(text)) {
+    throw new TypeError(`${label}: the ${name} value "${text}" uses characters outside the bounded export set (letters, digits, /, - and .) or exceeds 24 characters.`);
+  }
+  return text;
+}
+
+function buildRecord(chunk, index) {
+  const label = `Record ${index}`;
+  const {fields, repeatedFieldTags} = parseFields(chunk, label);
+  const call = requiredCallsign(fields.CALL, label);
+  const qsoDate = requiredQsoDate(fields.QSO_DATE, label);
+  const timeOn = requiredTimeOn(fields.TIME_ON, label);
+  const band = optionalExportText(fields.BAND, 'BAND', label);
+  const mode = optionalExportText(fields.MODE, 'MODE', label);
+  return {
+    index,
+    fields,
+    repeatedFieldTags,
+    call,
+    qsoDate,
+    timeOn,
+    band,
+    mode,
+    key: `${call}~${qsoDate}~${timeOn}`
+  };
+}
+
+export function parseAdif(text, {maxBytes = MAX_ADIF_BYTES, maxRecords = MAX_RECORDS} = {}) {
+  if (typeof text !== 'string') throw new TypeError('ADIF input must be text.');
+  if (!Number.isInteger(maxBytes) || maxBytes < 1) throw new RangeError('maxBytes must be a positive integer.');
+  if (!Number.isInteger(maxRecords) || maxRecords < 1) throw new RangeError('maxRecords must be a positive integer.');
+  const byteLength = new TextEncoder().encode(text).length;
+  if (byteLength > maxBytes) {
+    throw new RangeError(`ADIF input is ${byteLength} bytes and exceeds the bounded ${maxBytes} byte file limit.`);
+  }
+  assertAscii(text);
+  const eohMatch = text.match(/<EOH(?::\d+)?>/i);
+  if (!eohMatch) {
+    throw new TypeError('ADIF input is missing the <eoh> header terminator required by this bounded profile.');
+  }
+  const headerText = text.slice(0, eohMatch.index).trim();
+  const body = text.slice(eohMatch.index + eohMatch[0].length);
+  const chunks = body.split(/<EOR(?::\d+)?>/i);
+  const trailing = chunks[chunks.length - 1].trim();
+  if (trailing) {
+    throw new TypeError('ADIF input has content after the final <eor> record terminator.');
+  }
+  const records = [];
+  for (const chunk of chunks.slice(0, -1)) {
+    const trimmed = chunk.trim();
+    if (!trimmed) continue;
+    if (records.length >= maxRecords) {
+      throw new RangeError(`ADIF input exceeds the bounded limit of ${maxRecords} QSO records per file.`);
+    }
+    records.push(buildRecord(trimmed, records.length + 1));
+  }
+  if (!records.length) {
+    throw new TypeError('ADIF input contains no QSO records between <eoh> and <eor> markers.');
+  }
+  return {
+    model: 'bounded adif log',
+    headerText,
+    recordCount: records.length,
+    records,
+    byteLength,
+    maxBytes,
+    maxRecords,
+    limitations: [
+      `Bounded ASCII ADIF profile: printable ASCII only, one <eoh> terminator, at most ${maxRecords} records and ${maxBytes} bytes; repeated field tags keep the first occurrence.`,
+      'Records are processed locally; no file content is uploaded and no radio activity is implied by any parsed record.'
+    ]
+  };
+}
+
+function groupByKey(parsed) {
+  const groups = new Map();
+  for (const record of parsed.records) {
+    if (!groups.has(record.key)) groups.set(record.key, []);
+    groups.get(record.key).push(record);
+  }
+  return groups;
+}
+
+function summarizeSide(name, groups) {
+  let duplicateKeyCount = 0;
+  let duplicateRecordCount = 0;
+  for (const records of groups.values()) {
+    if (records.length > 1) {
+      duplicateKeyCount += 1;
+      duplicateRecordCount += records.length;
+    }
+  }
+  return {
+    name,
+    recordCount: Array.from(groups.values()).reduce((sum, records) => sum + records.length, 0),
+    distinctKeyCount: groups.size,
+    duplicateKeyCount,
+    duplicateRecordCount
+  };
+}
+
+function buildSectionRows(section, groups, otherGroups) {
+  const rows = [];
+  const sortedKeys = Array.from(groups.keys()).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  for (const key of sortedKeys) {
+    const records = groups.get(key);
+    const duplicated = records.length > 1;
+    const matched = otherGroups.has(key);
+    if (duplicated) {
+      // Duplicated keys are listed in full, with every occurrence, so the
+      // duplicate sections account for each repeated record exactly once.
+      if (section !== 'duplicatesInA' && section !== 'duplicatesInB') continue;
+    } else if (!matched) {
+      if (section !== 'onlyInA' && section !== 'onlyInB') continue;
+    } else {
+      continue;
+    }
+    for (const [position, record] of records.entries()) {
+      rows.push({
+        section,
+        sectionLabel: SECTION_LABELS[section],
+        callsign: record.call,
+        qsoDate: record.qsoDate,
+        timeOn: record.timeOn,
+        band: record.band,
+        mode: record.mode,
+        recordNumber: record.index,
+        occurrence: position + 1,
+        occurrenceCount: records.length,
+        key
+      });
+    }
+  }
+  return rows;
+}
+
+export function diffAdif(parsedA, parsedB, {nameA = 'file A', nameB = 'file B'} = {}) {
+  if (parsedA?.model !== 'bounded adif log' || !Array.isArray(parsedA.records)) {
+    throw new TypeError('A bounded parsed ADIF log is required for file A.');
+  }
+  if (parsedB?.model !== 'bounded adif log' || !Array.isArray(parsedB.records)) {
+    throw new TypeError('A bounded parsed ADIF log is required for file B.');
+  }
+  const groupsA = groupByKey(parsedA);
+  const groupsB = groupByKey(parsedB);
+  let matchedKeyCount = 0;
+  for (const key of groupsA.keys()) if (groupsB.has(key)) matchedKeyCount += 1;
+  const sections = {
+    onlyInA: buildSectionRows('onlyInA', groupsA, groupsB),
+    onlyInB: buildSectionRows('onlyInB', groupsB, groupsA),
+    duplicatesInA: buildSectionRows('duplicatesInA', groupsA, groupsB),
+    duplicatesInB: buildSectionRows('duplicatesInB', groupsB, groupsA)
+  };
+  return {
+    model: 'bounded adif set difference',
+    schema: 'logdiff.difference.1',
+    fileA: summarizeSide(nameA, groupsA),
+    fileB: summarizeSide(nameB, groupsB),
+    matchedKeyCount,
+    sections,
+    sectionOrder: [...SECTION_ORDER],
+    sectionLabels: {...SECTION_LABELS},
+    ordering: 'Sections render in the fixed order ONLY IN A, ONLY IN B, DUPLICATES IN A, DUPLICATES IN B; rows within a section sort by callsign, UTC date and UTC time key, then by source record number.',
+    limitations: [...DIFF_LIMITATIONS],
+    requiresMeasurementValidation: true
+  };
+}
+
+function assertCsvSafe(value, column) {
+  if (/[",\r\n]/.test(value)) {
+    throw new RangeError(`CSV export column ${column} must stay comma-free, quote-free plain text for deterministic output.`);
+  }
+  return value;
+}
+
+export function serializeDiffCsv(diff) {
+  if (diff?.model !== 'bounded adif set difference' || !diff.sections) {
+    throw new TypeError('A bounded computed ADIF set difference is required for CSV export.');
+  }
+  const header = 'section,callsign,qso_date_utc,time_on_utc,band,mode,record_number,occurrence,occurrence_count,dedup_key';
+  const lines = [header];
+  for (const section of SECTION_ORDER) {
+    for (const row of diff.sections[section]) {
+      const cells = [
+        SECTION_CSV_NAMES[section],
+        assertCsvSafe(row.callsign, 'callsign'),
+        assertCsvSafe(row.qsoDate, 'qso_date_utc'),
+        assertCsvSafe(row.timeOn, 'time_on_utc'),
+        assertCsvSafe(row.band ?? '', 'band'),
+        assertCsvSafe(row.mode ?? '', 'mode'),
+        String(row.recordNumber),
+        String(row.occurrence),
+        String(row.occurrenceCount),
+        assertCsvSafe(row.key, 'dedup_key')
+      ];
+      lines.push(cells.join(','));
+    }
+  }
+  return lines.join('\n') + '\n';
+}
+
+export function serializeDiffJson(diff, meta = {}) {
+  if (diff?.model !== 'bounded adif set difference' || !diff.sections) {
+    throw new TypeError('A bounded computed ADIF set difference is required for JSON export.');
+  }
+  return JSON.stringify({
+    schema: diff.schema,
+    model: diff.model,
+    fileA: diff.fileA,
+    fileB: diff.fileB,
+    matchedKeyCount: diff.matchedKeyCount,
+    sections: diff.sections,
+    sectionOrder: diff.sectionOrder,
+    ordering: diff.ordering,
+    limitations: diff.limitations,
+    requiresMeasurementValidation: true,
+    notOnAirEvidence: true,
+    ...meta
+  }, null, 2) + '\n';
+}

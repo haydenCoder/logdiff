@@ -1,0 +1,46 @@
+# Logdiff
+
+A local-first ADIF log differ for amateur radio. It parses two bounded ADIF (`.adi`) log files in the browser, computes the QSO set difference keyed by callsign plus UTC time, and exports CSV and JSON reports. Nothing is uploaded; the logs never leave the machine.
+
+## Current status
+
+Research prototype 0.1.0. The core parser, the differ and the browser page have been exercised with deterministic synthetic fixtures and a stub-document test suite. This is not a claim of a completed project, contest-grade log auditing, or approved reward hours.
+
+## What it does
+
+- Parses two ADIF files client-side under a bounded profile: printable ASCII only, one `<eoh>` header terminator, `<eor>`-separated records, field-length headers such as `<CALL:5>W1AW`, at most 2,000 records and 2 MiB per file. One invalid record rejects the whole file with its record number.
+- Keys every record by callsign plus UTC `QSO_DATE` and `TIME_ON` (four-digit times normalize to six digits; callsigns compare case-insensitively). A record without a complete key is rejected, not guessed.
+- Reports four fixed sections in one ordinary-HTML table: `ONLY IN A`, `ONLY IN B`, `DUPLICATES IN A` and `DUPLICATES IN B`. Duplicate sections list every occurrence of a key that repeats within one file, with occurrence numbers. Keys present in both files are counted as matched in the summary but never listed as rows.
+- Orders everything deterministically: sections render in the fixed order above; rows sort by callsign, UTC date and UTC time key, then by source record number.
+- Exports the computed difference as a real `logdiff-difference.csv` download (one fixed header plus one row per listed record) and as `logdiff-difference.json` (schema `logdiff.difference.1`, with the summary, sections, ordering rule and limitation strings).
+- Rejects invalid files with a visible error while keeping the previously accepted log and its computed report retained.
+
+`npm test` currently runs **22 node:test cases** covering parsing, key building, differ symmetry, duplicates, ordering, oversize and non-ASCII rejection, malformed ADIF structure, CSV/JSON serialization, stub-document page wiring, invalid-file retention and the Pages packaging contract. `npm run probe` regenerates the bundled demo pair and `docs/evidence/differ-core.json`, where the synthetic 8-versus-7-record pair reports 3 only-in-A rows, 2 only-in-B rows, 2 duplicates in each file and 3 matched keys. `docs/images/logdiff-desktop.png` and `logdiff-mobile.png` are actual browser captures of the live deployed page.
+
+The bundled `samples/demo-log-a.adi` and `samples/demo-log-b.adi` are small synthetic demo logs. Every record carries a `COMMENT` field reading `SYNTHETIC DEMO DATA - NOT AN ON-AIR CONTACT`, and each file header states the same. They exist so the differ can be exercised with one click.
+
+## Explicit non-claims
+
+Logdiff is not an on-air log. It is not a checker for contest credits, awards, DXCC submissions or any operating achievement, and no output of this tool constitutes evidence that any radio transmission or reception occurred. The bundled demo logs are synthetic software-generated files labelled as demo data; they are not real contacts and describe no station, band plan or propagation. The difference is a callsign-plus-UTC-key comparison only: records sharing a key are treated as the same QSO even when their band, mode or other fields differ, and field-level edits between matched records are not reported. These are file-format and set-arithmetic results, not a station installation, a logger of record, or a hardware trial.
+
+## Boundaries
+
+The bounded ADIF profile accepts printable ASCII text, one `<eoh>` terminator, at most 2,000 records and 2 MiB per file, and repeated field tags keep the first occurrence. It does not parse binary or non-ASCII ADIF, does not merge or rewrite logs, does not detect near-duplicate QSOs whose times differ, and does not validate callsigns against any database. Export values for band and mode are bounded to a conservative character set so CSV output stays deterministic. Refresh resets unsaved state. The prototype has no backend, no autosave and no service-worker offline promise.
+
+## Run and verify
+
+Requires Node.js 18 or newer for the tests and probe. No runtime packages or API keys are required.
+
+```sh
+npm ci
+npm test
+npm run probe
+python3 -m http.server 8000
+```
+
+Open `http://localhost:8000/` and either load two of your own `.adi` files or click the demo pair button. Serve over HTTP because the application imports ES modules; opening `index.html` with a `file://` URL is not the supported launch procedure.
+
+## Reference and provenance
+
+- ADIF field and record conventions follow the Amateur Data Interchange Format in common use for log interchange; this implementation deliberately stays inside the bounded profile described above.
+- Development and review were tool-assisted. The claims here describe actual repository code and executed verification, not a purported on-air trial.

@@ -1,0 +1,44 @@
+{
+  "schema": "logdiff.difference.1",
+  "source": "Synthetic software-generated ADIF demo logs; not on-air contacts, contest results or reception records",
+  "files": [
+    "samples/demo-log-a.adi",
+    "samples/demo-log-b.adi"
+  ],
+  "fileA": {
+    "name": "demo-log-a.adi",
+    "recordCount": 8,
+    "distinctKeyCount": 7,
+    "duplicateKeyCount": 1,
+    "duplicateRecordCount": 2
+  },
+  "fileB": {
+    "name": "demo-log-b.adi",
+    "recordCount": 7,
+    "distinctKeyCount": 6,
+    "duplicateKeyCount": 1,
+    "duplicateRecordCount": 2
+  },
+  "matchedKeyCount": 3,
+  "sectionCounts": {
+    "onlyInA": 3,
+    "onlyInB": 2,
+    "duplicatesInA": 2,
+    "duplicatesInB": 2
+  },
+  "csvHeader": "section,callsign,qso_date_utc,time_on_utc,band,mode,record_number,occurrence,occurrence_count,dedup_key",
+  "csvRows": 9,
+  "limits": {
+    "maxBytes": 2097152,
+    "maxRecords": 2000
+  },
+  "ordering": "Sections render in the fixed order ONLY IN A, ONLY IN B, DUPLICATES IN A, DUPLICATES IN B; rows within a section sort by callsign, UTC date and UTC time key, then by source record number.",
+  "limitations": [
+    "Differences are keyed by callsign plus UTC QSO_DATE and TIME_ON only; records sharing a key are treated as the same QSO even when their band, mode or other fields differ, and field-level edits between matched records are not reported.",
+    "Every record must carry CALL, QSO_DATE and TIME_ON to be keyed; a record without a complete key is rejected with its record number instead of being guessed.",
+    "Parsing and differencing run locally on the supplied files; no file content is uploaded by this prototype.",
+    "The bundled demo logs are synthetic, software-generated files labelled as demo data; they are not on-air contacts, contest results or reception records.",
+    "This tool is not an on-air log, not a checker for contest or award credits, and not evidence that any radio transmission or reception occurred."
+  ],
+  "requiresMeasurementValidation": true
+}
