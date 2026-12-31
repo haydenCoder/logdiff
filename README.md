@@ -387,3 +387,12 @@ rejected and the JSON is stable under a stringify round trip (test pinned).
 
 `npm test` runs 121 tests (the 119 prior plus two JSON tests). Deterministic comparisons of
 entered parsed records - not contact verification, on-air evidence or award credit.
+
+## 3.6.0 hourly histogram CSV
+
+`serializeHourlyCsv` emits the fixed-header `hour,count` table with zero-padded hours from
+the hourly histogram rows. Empty rows give header only; non-array input is rejected
+without coercion.
+
+`npm test` runs 124 tests (the 121 prior plus three CSV tests). Deterministic comparisons
+of entered parsed records - not contact verification, on-air evidence or award credit.

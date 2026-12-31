@@ -1049,3 +1049,11 @@ export function serializePrefixClustersJson(clusters, {prefixLength = 2} = {}) {
     }
   };
 }
+
+
+export function serializeHourlyCsv(rows) {
+  if (!Array.isArray(rows)) throw new TypeError('hourly rows are required.');
+  const header = 'hour,count';
+  const lines = rows.map(r => [String(r.hour).padStart(2, '0'), String(r.count)].join(','));
+  return header + '\n' + lines.join('\n') + (lines.length ? '\n' : '');
+}
