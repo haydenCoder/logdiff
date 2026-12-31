@@ -979,3 +979,15 @@ export function serializeAdifByMode(parsed, mode, {programId = 'logdiff'} = {}) 
   return { ...out, excludedCount: parsed.records.length - kept.length,
            scope: 'mode-filtered re-export of the accepted parsed log (case-insensitive match)' };
 }
+
+
+export function serializePrefixClustersCsv(clusters) {
+  if (!Array.isArray(clusters)) throw new TypeError('prefix clusters are required.');
+  const header = 'prefix,count,calls';
+  const lines = [header];
+  for (const c of clusters) {
+    for (const v of [c.prefix, String(c.count), c.calls.join(';')]) assertCsvSafe(v, 'prefix clusters');
+    lines.push([c.prefix, c.count, c.calls.join(';')].join(','));
+  }
+  return lines.join('\n') + '\n';
+}

@@ -348,3 +348,13 @@ than an error. Invalid modes and logs are rejected without coercion.
 `npm test` runs 110 tests (the 107 prior plus three mode-export tests). Deterministic
 comparisons of entered parsed records - not contact verification, on-air evidence or award
 credit.
+
+## 3.2.0 prefix clusters CSV
+
+`serializePrefixClustersCsv` emits the fixed-header `prefix,count,calls` table with
+semicolon-joined distinct calls per cluster, in the tested descending-count order. Empty
+clusters give header only; unsafe values and non-array input are rejected without
+coercion.
+
+`npm test` runs 113 tests (the 110 prior plus three CSV tests). Deterministic comparisons
+of entered parsed records - not contact verification, on-air evidence or award credit.
