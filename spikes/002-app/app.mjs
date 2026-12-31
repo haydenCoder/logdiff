@@ -4,6 +4,7 @@
 import {
   parseAdif, diffAdif, serializeDiffCsv, serializeDiffJson,
   changedFieldsForMatchedKeys, serializeChangedFieldsCsv,
+  bandModeSummary, serializeSummaryCsv,
   MAX_ADIF_BYTES, MAX_RECORDS
 } from '../001-core/adif.mjs';
 import {renderDifferSummary, renderDifferTable} from './app-view.mjs';
@@ -35,6 +36,32 @@ function renderChangedFields(doc, changed) {
   if (count) count.textContent = String(changed.changedRecords.length);
   const csv = doc.getElementById('changed-csv');
   if (csv) csv.disabled = changed.changedRecords.length === 0;
+  panel.hidden = false;
+}
+
+
+function renderSummary(doc, summary) {
+  const panel = doc.getElementById('summary-panel');
+  if (!panel) return;
+  const table = doc.getElementById('summary-table');
+  const tbody = table ? table.querySelector('tbody') : null;
+  if (tbody) {
+    tbody.textContent = '';
+    for (const row of summary.rows) {
+      const tr = doc.createElement('tr');
+      for (const v of [row.band || '(blank)', row.mode || '(blank)', row.count]) {
+        const td = doc.createElement('td');
+        td.textContent = String(v);
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    }
+  }
+  if (table) table.hidden = summary.rows.length === 0;
+  const total = doc.getElementById('summary-total');
+  if (total) total.textContent = String(summary.totalRecords);
+  const csv = doc.getElementById('summary-csv');
+  if (csv) csv.disabled = summary.rows.length === 0;
   panel.hidden = false;
 }
 
@@ -81,7 +108,9 @@ export function wireAppPage(doc) {
       renderDifferTable(doc, diff);
       const changed = changedFieldsForMatchedKeys(state.files.A.parsed, state.files.B.parsed);
       renderChangedFields(doc, changed);
-      state = {...state, diff, changed};
+      const summary = bandModeSummary(state.files.A.parsed);
+      renderSummary(doc, summary);
+      state = {...state, diff, changed, summary};
       statusText(`Compared ${state.files.A.name} with ${state.files.B.name} locally. ` +
         `${diff.matchedKeyCount} matched key${diff.matchedKeyCount === 1 ? '' : 's'} are counted but not listed as rows. No file content was uploaded.`);
       return true;
@@ -116,12 +145,18 @@ export function wireAppPage(doc) {
     return serializeChangedFieldsCsv(state.changed);
   }
 
+  function serializeSummaryCsvExport() {
+    if (!state.summary) throw new Error('Compute a difference before exporting the summary CSV.');
+    return serializeSummaryCsv(state.summary);
+  }
+
   return {
     acceptFile,
     loadFile,
     compute,
     serializeCsv,
     serializeChangedCsv,
+    serializeSummaryCsvExport,
     serializeJson,
     get state() {
       return {...state, files: {...state.files}};
@@ -184,5 +219,8 @@ if (typeof document !== 'undefined') {
   });
   document.getElementById('changed-csv').addEventListener('click', () => {
     save('logdiff-changed-fields.csv', page.serializeChangedCsv(), 'text/csv;charset=utf-8');
+  });
+  document.getElementById('summary-csv').addEventListener('click', () => {
+    save('logdiff-band-mode.csv', page.serializeSummaryCsvExport(), 'text/csv;charset=utf-8');
   });
 }

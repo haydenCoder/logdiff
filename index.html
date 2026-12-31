@@ -26,5 +26,19 @@
   <p class="note">Field-level comparison of the two accepted parsed logs. This is arithmetic
   on entered records, not contact verification, on-air evidence or award credit.</p>
 </section>
+
+<section id="summary-panel" class="panel" hidden>
+  <h2>Band and mode summary</h2>
+  <p>A deterministic band/mode histogram of the accepted log A. A record with no band or
+  mode counts as a blank row and is never dropped.</p>
+  <div class="summary-row"><span>Records summarized</span><output id="summary-total">0</output></div>
+  <button id="summary-csv" type="button" disabled>Download band/mode CSV</button>
+  <table id="summary-table" hidden>
+    <thead><tr><th>Band</th><th>Mode</th><th>Count</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p class="note">Arithmetic on the entered parsed records - not contact verification,
+  on-air evidence or award credit.</p>
+</section>
 <script type="module" src="./spikes/002-app/app.mjs"></script>
 </body></html>

@@ -405,3 +405,33 @@ export function serializeChangedFieldsCsv(result) {
   }
   return lines.join('\n') + '\n';
 }
+
+
+export function bandModeSummary(parsed) {
+  if (parsed?.model !== 'bounded adif log' || !Array.isArray(parsed.records)) {
+    return { ok: false, reason: 'a bounded parsed ADIF log is required.' };
+  }
+  const groups = new Map();
+  for (const record of parsed.records) {
+    const band = record.band || '';
+    const mode = record.mode || '';
+    const key = band + '\u0000' + mode;
+    if (!groups.has(key)) groups.set(key, { band, mode, count: 0 });
+    groups.get(key).count += 1;
+  }
+  const rows = Array.from(groups.values()).sort((a, b) =>
+    a.band.localeCompare(b.band) || a.mode.localeCompare(b.mode));
+  return { ok: true, rows, totalRecords: parsed.records.length,
+           scope: 'entered parsed records only; a missing band or mode is a blank row, never dropped' };
+}
+
+export function serializeSummaryCsv(result) {
+  if (!result?.ok) throw new TypeError('a band/mode summary result is required.');
+  const header = 'band,mode,count';
+  const lines = [header];
+  for (const row of result.rows) {
+    for (const value of [row.band, row.mode, String(row.count)]) assertCsvSafe(value, 'summary');
+    lines.push([row.band, row.mode, row.count].join(','));
+  }
+  return lines.join('\n') + '\n';
+}

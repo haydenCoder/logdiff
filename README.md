@@ -57,3 +57,14 @@ header `qso_key,field,in_file_a,in_file_b`.
 `npm test` runs 27 tests (16 core, 5 changed-fields, 6 page wiring). This is a deterministic
 comparison of the two accepted parsed logs - not contact verification, on-air evidence or
 award credit.
+
+## 0.3.0 band and mode summary
+
+The differ page also summarizes the accepted log A as a deterministic band/mode histogram:
+one row per band-and-mode pair with a count, where a record with no band or mode counts as
+an explicit blank row and is never dropped. A real `logdiff-band-mode.csv` download carries
+the fixed header `band,mode,count` with sorted rows.
+
+`npm test` runs 31 tests (the 27 prior plus four summary tests: grouping counts, the sorted
+CSV contract, blank-row handling and invalid-log rejection). Deterministic arithmetic on
+entered parsed records - not contact verification, on-air evidence or award credit.
