@@ -860,3 +860,22 @@ export function serializeCrossCompareCsv(rows) {
   }
   return lines.join('\n') + '\n';
 }
+
+
+export function serializeDuplicateKeysCsv(result) {
+  if (!result?.ok) throw new TypeError('a duplicate-pairs result is required.');
+  const counts = new Map();
+  for (const p of result.pairs) {
+    counts.set(p.key, (counts.get(p.key) || 0) + 1);
+  }
+  // occurrence count per key: n records produce n*(n-1)/2 pairs
+  const header = 'qso_key,occurrences';
+  const lines = [header];
+  const keys = Array.from(counts.keys()).sort();
+  for (const key of keys) {
+    const pairCount = counts.get(key);
+    const n = Math.round((1 + Math.sqrt(1 + 8 * pairCount)) / 2);
+    lines.push(key + ',' + n);
+  }
+  return lines.join('\n') + '\n';
+}

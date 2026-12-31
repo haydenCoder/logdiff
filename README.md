@@ -259,3 +259,13 @@ non-array input are rejected without coercion.
 
 `npm test` runs 87 tests (the 84 prior plus three CSV tests). Deterministic comparisons of
 entered parsed records - not contact verification, on-air evidence or award credit.
+
+## 2.3.0 duplicate keys CSV
+
+`serializeDuplicateKeysCsv` emits the fixed-header `qso_key,occurrences` table with one row
+per duplicated key and its occurrence count (recovered exactly from the pair arithmetic:
+n records produce n(n-1)/2 pairs). A result with no pairs gives header only; invalid
+results are rejected without coercion.
+
+`npm test` runs 90 tests (the 87 prior plus three keys tests). Deterministic comparisons of
+entered parsed records - not contact verification, on-air evidence or award credit.
