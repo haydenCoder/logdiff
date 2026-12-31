@@ -309,3 +309,14 @@ lossless 2.6.0 behavior unchanged. Invalid parsed logs are rejected without coer
 `npm test` runs 101 tests (the 98 prior plus three dedupe tests). Deterministic
 comparisons of entered parsed records - not contact verification, on-air evidence or award
 credit.
+
+## 2.8.0 record-range ADIF export
+
+`serializeAdifRange` exports only the records inside a valid 1-based index range
+(start <= end, both within the log), byte-identical to the plain export when the range
+covers everything. The re-parsed output renumbers records from 1; the key values identify
+the originals. Invalid or reversed ranges are rejected without coercion.
+
+`npm test` runs 104 tests (the 101 prior plus three range tests). Deterministic
+comparisons of entered parsed records - not contact verification, on-air evidence or award
+credit.

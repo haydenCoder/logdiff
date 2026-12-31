@@ -934,3 +934,16 @@ export function countBetweenDates(parsed, {startDate, endDate} = {}) {
   return { ok: true, count, startDate, endDate,
            scope: 'records strictly between the two QSO_DATE bounds (exclusive of both)' };
 }
+
+
+export function serializeAdifRange(parsed, {startIndex, endIndex, programId = 'logdiff'} = {}) {
+  if (parsed?.model !== 'bounded adif log' || !Array.isArray(parsed.records)) {
+    return { ok: false, reason: 'a bounded parsed ADIF log is required.' };
+  }
+  if (!Number.isInteger(startIndex) || !Number.isInteger(endIndex) ||
+      startIndex < 1 || endIndex > parsed.records.length || startIndex > endIndex) {
+    return { ok: false, reason: 'startIndex/endIndex must be a valid 1-based record range.' };
+  }
+  const subset = { model: 'bounded adif log', records: parsed.records.slice(startIndex - 1, endIndex) };
+  return serializeAdif(subset, {programId});
+}
