@@ -289,3 +289,13 @@ coercion.
 `npm test` runs 95 tests (the 92 prior plus three between tests). Deterministic
 comparisons of entered parsed records - not contact verification, on-air evidence or award
 credit.
+
+## 2.6.0 lossless multi-record re-export
+
+Round-trip tests now pin that the ADIF re-export preserves every record of a multi-record
+log: identical keys and field values record-by-record, ASCII-only bytes throughout, and
+duplicates preserved (the export is lossless; deduplication is a separate explicit step).
+
+`npm test` runs 98 tests (the 95 prior plus three round-trip tests). Deterministic
+comparisons of entered parsed records - not contact verification, on-air evidence or award
+credit.
