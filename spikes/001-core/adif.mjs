@@ -836,3 +836,15 @@ export function serializeModeCountsCsv(rows) {
   }
   return lines.join('\n') + '\n';
 }
+
+
+export function serializeBandModeCsv(rows) {
+  if (!Array.isArray(rows)) throw new TypeError('band/mode rows are required.');
+  const header = 'band,mode,count';
+  const lines = [header];
+  for (const row of rows) {
+    for (const v of [row.band, row.mode, String(row.count)]) assertCsvSafe(v, 'band/mode');
+    lines.push([row.band, row.mode, row.count].join(','));
+  }
+  return lines.join('\n') + '\n';
+}

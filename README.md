@@ -241,3 +241,12 @@ and non-array input are rejected without coercion.
 
 `npm test` runs 81 tests (the 78 prior plus three CSV tests). Deterministic comparisons of
 entered parsed records - not contact verification, on-air evidence or award credit.
+
+## 2.1.0 band/mode counts CSV
+
+`serializeBandModeCsv` emits the fixed-header `band,mode,count` table from the summary
+rows in sorted order. Empty rows give header only; unsafe values and non-array input are
+rejected without coercion.
+
+`npm test` runs 84 tests (the 81 prior plus three CSV tests). Deterministic comparisons of
+entered parsed records - not contact verification, on-air evidence or award credit.
