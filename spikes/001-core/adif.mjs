@@ -822,3 +822,17 @@ export function serializeBandCountsCsv(rows) {
   }
   return lines.join('\n') + '\n';
 }
+
+
+export function serializeModeCountsCsv(rows) {
+  if (!Array.isArray(rows)) throw new TypeError('mode rows are required.');
+  const header = 'mode,count,first_date,last_date';
+  const lines = [header];
+  for (const row of rows) {
+    for (const v of [row.mode, String(row.count), row.firstDate, row.lastDate]) {
+      assertCsvSafe(v, 'mode counts');
+    }
+    lines.push([row.mode, row.count, row.firstDate, row.lastDate].join(','));
+  }
+  return lines.join('\n') + '\n';
+}

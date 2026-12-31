@@ -232,3 +232,12 @@ and non-array input are rejected without coercion.
 
 `npm test` runs 78 tests (the 75 prior plus three CSV tests). Deterministic comparisons of
 entered parsed records - not contact verification, on-air evidence or award credit.
+
+## 2.0.0 mode counts CSV
+
+`serializeModeCountsCsv` emits the fixed-header `mode,count,first_date,last_date` table
+from the mode date-range rows, in sorted order. Empty rows give header only; unsafe values
+and non-array input are rejected without coercion.
+
+`npm test` runs 81 tests (the 78 prior plus three CSV tests). Deterministic comparisons of
+entered parsed records - not contact verification, on-air evidence or award credit.
