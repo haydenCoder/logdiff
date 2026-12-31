@@ -808,3 +808,17 @@ export function callsignPrefixClusters(parsed, {prefixLength = 2} = {}) {
   return { ok: true, clusters: rows,
            scope: 'callsigns clustered by their leading prefix characters, case-insensitive' };
 }
+
+
+export function serializeBandCountsCsv(rows) {
+  if (!Array.isArray(rows)) throw new TypeError('band rows are required.');
+  const header = 'band,count,first_date,last_date';
+  const lines = [header];
+  for (const row of rows) {
+    for (const v of [row.band, String(row.count), row.firstDate, row.lastDate]) {
+      assertCsvSafe(v, 'band counts');
+    }
+    lines.push([row.band, row.count, row.firstDate, row.lastDate].join(','));
+  }
+  return lines.join('\n') + '\n';
+}

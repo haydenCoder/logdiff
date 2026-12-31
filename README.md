@@ -223,3 +223,12 @@ coercion.
 `npm test` runs 75 tests (the 72 prior plus three cluster tests). Deterministic
 comparisons of entered parsed records - not contact verification, on-air evidence or award
 credit.
+
+## 1.9.0 band counts CSV
+
+`serializeBandCountsCsv` emits the fixed-header `band,count,first_date,last_date` table
+from the band date-range rows, in sorted order. Empty rows give header only; unsafe values
+and non-array input are rejected without coercion.
+
+`npm test` runs 78 tests (the 75 prior plus three CSV tests). Deterministic comparisons of
+entered parsed records - not contact verification, on-air evidence or award credit.
