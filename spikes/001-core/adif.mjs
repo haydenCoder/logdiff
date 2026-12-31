@@ -991,3 +991,23 @@ export function serializePrefixClustersCsv(clusters) {
   }
   return lines.join('\n') + '\n';
 }
+
+
+export function hourlyHistogram(parsed) {
+  if (parsed?.model !== 'bounded adif log' || !Array.isArray(parsed.records)) {
+    return { ok: false, reason: 'a bounded parsed ADIF log is required.' };
+  }
+  const counts = new Map();
+  for (const record of parsed.records) {
+    if (!/^\d{6}$/.test(record.timeOn)) {
+      return { ok: false, reason: 'record ' + record.index + ' has a malformed TIME_ON.' };
+    }
+    const hour = Number(record.timeOn.slice(0, 2));
+    counts.set(hour, (counts.get(hour) || 0) + 1);
+  }
+  const rows = Array.from(counts.entries())
+    .map(([hour, count]) => ({ hour, count }))
+    .sort((a, b) => a.hour - b.hour);
+  return { ok: true, rows, totalRecords: parsed.records.length,
+           scope: 'contacts per UTC hour over the accepted parsed records' };
+}

@@ -358,3 +358,13 @@ coercion.
 
 `npm test` runs 113 tests (the 110 prior plus three CSV tests). Deterministic comparisons
 of entered parsed records - not contact verification, on-air evidence or award credit.
+
+## 3.3.0 hourly histogram
+
+`hourlyHistogram` counts contacts per UTC hour (0-23) over the accepted log, sorted by
+hour, with the total record count. Malformed TIME_ON fields are rejected with the record
+number; invalid parsed logs are rejected without coercion.
+
+`npm test` runs 116 tests (the 113 prior plus three hourly tests). Deterministic
+comparisons of entered parsed records - not contact verification, on-air evidence or award
+credit.
