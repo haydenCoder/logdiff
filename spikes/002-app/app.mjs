@@ -5,7 +5,7 @@ import {
   parseAdif, diffAdif, serializeDiffCsv, serializeDiffJson,
   changedFieldsForMatchedKeys, serializeChangedFieldsCsv, serializeChangedFieldsJson,
   bandModeSummary, serializeSummaryCsv, serializeSummaryJson, bandModeSummaryForRange,
-  duplicatePairs, serializeDuplicatePairsCsv,
+  duplicatePairs, serializeDuplicatePairsCsv, bandModeCrossCompare,
   MAX_ADIF_BYTES, MAX_RECORDS
 } from '../001-core/adif.mjs';
 import {renderDifferSummary, renderDifferTable} from './app-view.mjs';
@@ -42,6 +42,15 @@ function renderChangedFields(doc, changed) {
   panel.hidden = false;
 }
 
+
+function renderCross(doc, cross) {
+  const onlya = doc.getElementById('cross-onlya');
+  if (onlya) onlya.textContent = String(cross.rows.filter(r => r.scope === 'onlyA').length);
+  const onlyb = doc.getElementById('cross-onlyb');
+  if (onlyb) onlyb.textContent = String(cross.rows.filter(r => r.scope === 'onlyB').length);
+  const both = doc.getElementById('cross-both');
+  if (both) both.textContent = String(cross.rows.filter(r => r.scope === 'both').length);
+}
 
 function renderSummary(doc, summary) {
   const panel = doc.getElementById('summary-panel');
@@ -117,7 +126,9 @@ export function wireAppPage(doc) {
       renderChangedFields(doc, changed);
       const summary = bandModeSummary(state.files.A.parsed);
       renderSummary(doc, summary);
-      state = {...state, diff, changed, summary};
+      const cross = bandModeCrossCompare(state.files.A.parsed, state.files.B.parsed);
+      renderCross(doc, cross);
+      state = {...state, diff, changed, summary, cross};
       statusText(`Compared ${state.files.A.name} with ${state.files.B.name} locally. ` +
         `${diff.matchedKeyCount} matched key${diff.matchedKeyCount === 1 ? '' : 's'} are counted but not listed as rows. No file content was uploaded.`);
       return true;

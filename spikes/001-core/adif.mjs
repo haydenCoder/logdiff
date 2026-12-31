@@ -557,3 +557,33 @@ export function serializeDuplicatePairsCsv(result) {
   }
   return lines.join('\n') + '\n';
 }
+
+
+export function bandModeCrossCompare(parsedA, parsedB) {
+  if (parsedA?.model !== 'bounded adif log' || !Array.isArray(parsedA.records)) {
+    return { ok: false, reason: 'a bounded parsed ADIF log is required for file A.' };
+  }
+  if (parsedB?.model !== 'bounded adif log' || !Array.isArray(parsedB.records)) {
+    return { ok: false, reason: 'a bounded parsed ADIF log is required for file B.' };
+  }
+  const pairsOf = parsed => {
+    const set = new Map();
+    for (const record of parsed.records) {
+      const key = (record.band || '') + '\u0000' + (record.mode || '');
+      set.set(key, { band: record.band || '', mode: record.mode || '' });
+    }
+    return set;
+  };
+  const setA = pairsOf(parsedA);
+  const setB = pairsOf(parsedB);
+  const rows = [];
+  for (const [key, pair] of setA) {
+    rows.push({ scope: setB.has(key) ? 'both' : 'onlyA', ...pair });
+  }
+  for (const [key, pair] of setB) {
+    if (!setA.has(key)) rows.push({ scope: 'onlyB', ...pair });
+  }
+  rows.sort((a, b) => a.scope.localeCompare(b.scope) || a.band.localeCompare(b.band) || a.mode.localeCompare(b.mode));
+  return { ok: true, rows,
+           scope: 'band/mode pairs across the two accepted parsed logs; missing band/mode compares as a blank pair' };
+}

@@ -103,3 +103,13 @@ without coercion.
 distinct-only semantics, the CSV contract and invalid-log rejection). Deterministic
 comparisons of entered parsed records - not contact verification, on-air evidence or award
 credit.
+
+## 0.7.0 band/mode cross comparison
+
+The differ also compares band/mode pairs across both logs: pairs present in one file but
+not the other are counted as onlyA/onlyB, and shared pairs as both, rendered beside the
+differ summary. Missing band/mode compares as a blank pair and is never dropped.
+
+`npm test` runs 46 tests (the 43 prior plus three cross-compare tests). Deterministic
+comparisons of the two accepted parsed logs - not contact verification, on-air evidence or
+award credit.
