@@ -68,3 +68,14 @@ the fixed header `band,mode,count` with sorted rows.
 `npm test` runs 31 tests (the 27 prior plus four summary tests: grouping counts, the sorted
 CSV contract, blank-row handling and invalid-log rejection). Deterministic arithmetic on
 entered parsed records - not contact verification, on-air evidence or award credit.
+
+## 0.4.0 pinned JSON exports for changed fields and summary
+
+The changed-fields and band/mode panels each gain a real JSON download with a pinned schema
+(`logdiff.changed-fields.2` and `logdiff.band-mode-summary.2`): the matched-key count, the
+changed records or summary rows, the honest scope string and the limitation list. Wrong
+result shapes are rejected without coercion, and both JSONs are stable under stringify
+round trips (tests pinned).
+
+`npm test` runs 35 tests (the 31 prior plus four export tests). Deterministic comparisons of
+the two accepted parsed logs - not contact verification, on-air evidence or award credit.

@@ -3,8 +3,8 @@
 // file never replaces the previously accepted log or its computed report.
 import {
   parseAdif, diffAdif, serializeDiffCsv, serializeDiffJson,
-  changedFieldsForMatchedKeys, serializeChangedFieldsCsv,
-  bandModeSummary, serializeSummaryCsv,
+  changedFieldsForMatchedKeys, serializeChangedFieldsCsv, serializeChangedFieldsJson,
+  bandModeSummary, serializeSummaryCsv, serializeSummaryJson,
   MAX_ADIF_BYTES, MAX_RECORDS
 } from '../001-core/adif.mjs';
 import {renderDifferSummary, renderDifferTable} from './app-view.mjs';
@@ -36,6 +36,8 @@ function renderChangedFields(doc, changed) {
   if (count) count.textContent = String(changed.changedRecords.length);
   const csv = doc.getElementById('changed-csv');
   if (csv) csv.disabled = changed.changedRecords.length === 0;
+  const cj = doc.getElementById('changed-json');
+  if (cj) cj.disabled = changed.changedRecords.length === 0;
   panel.hidden = false;
 }
 
@@ -62,6 +64,8 @@ function renderSummary(doc, summary) {
   if (total) total.textContent = String(summary.totalRecords);
   const csv = doc.getElementById('summary-csv');
   if (csv) csv.disabled = summary.rows.length === 0;
+  const sj = doc.getElementById('summary-json');
+  if (sj) sj.disabled = summary.rows.length === 0;
   panel.hidden = false;
 }
 
@@ -150,6 +154,16 @@ export function wireAppPage(doc) {
     return serializeSummaryCsv(state.summary);
   }
 
+  function serializeChangedJsonExport() {
+    if (!state.changed) throw new Error('Compute a difference before exporting changed-fields JSON.');
+    return JSON.stringify(serializeChangedFieldsJson(state.changed, {page: 'logdiff-app'}).json, null, 2) + '\n';
+  }
+
+  function serializeSummaryJsonExport() {
+    if (!state.summary) throw new Error('Compute a difference before exporting summary JSON.');
+    return JSON.stringify(serializeSummaryJson(state.summary, {page: 'logdiff-app'}).json, null, 2) + '\n';
+  }
+
   return {
     acceptFile,
     loadFile,
@@ -157,6 +171,8 @@ export function wireAppPage(doc) {
     serializeCsv,
     serializeChangedCsv,
     serializeSummaryCsvExport,
+    serializeChangedJsonExport,
+    serializeSummaryJsonExport,
     serializeJson,
     get state() {
       return {...state, files: {...state.files}};
@@ -222,5 +238,11 @@ if (typeof document !== 'undefined') {
   });
   document.getElementById('summary-csv').addEventListener('click', () => {
     save('logdiff-band-mode.csv', page.serializeSummaryCsvExport(), 'text/csv;charset=utf-8');
+  });
+  document.getElementById('summary-json').addEventListener('click', () => {
+    save('logdiff-band-mode.json', page.serializeSummaryJsonExport(), 'application/json');
+  });
+  document.getElementById('changed-json').addEventListener('click', () => {
+    save('logdiff-changed-fields.json', page.serializeChangedJsonExport(), 'application/json');
   });
 }

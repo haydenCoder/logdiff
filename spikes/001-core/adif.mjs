@@ -435,3 +435,42 @@ export function serializeSummaryCsv(result) {
   }
   return lines.join('\n') + '\n';
 }
+
+
+export function serializeChangedFieldsJson(result, meta = {}) {
+  if (!result?.ok) return { ok: false, reason: 'a changed-fields result is required.' };
+  return {
+    ok: true,
+    json: {
+      schema: 'logdiff.changed-fields.2',
+      page: typeof meta.page === 'string' ? meta.page : 'logdiff-app',
+      matchedKeys: result.matchedKeys,
+      changedRecords: result.changedRecords,
+      scope: result.scope,
+      limitations: [
+        'Field-level comparison of the two accepted parsed logs.',
+        'Not contact verification, on-air evidence or award credit.',
+        'A field present in one file and absent in the other is a change (value versus empty).'
+      ]
+    }
+  };
+}
+
+export function serializeSummaryJson(result, meta = {}) {
+  if (!result?.ok) return { ok: false, reason: 'a band/mode summary result is required.' };
+  return {
+    ok: true,
+    json: {
+      schema: 'logdiff.band-mode-summary.2',
+      page: typeof meta.page === 'string' ? meta.page : 'logdiff-app',
+      totalRecords: result.totalRecords,
+      rows: result.rows,
+      scope: result.scope,
+      limitations: [
+        'Deterministic band/mode histogram of the accepted parsed log.',
+        'Not contact verification, on-air evidence or award credit.',
+        'A missing band or mode is a blank row, never dropped.'
+      ]
+    }
+  };
+}
