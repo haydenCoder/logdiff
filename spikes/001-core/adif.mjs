@@ -603,3 +603,21 @@ export function changeFrequency(changedResult) {
   return { ok: true, rows,
            scope: 'changed-field frequency across the matched keys of the accepted logs' };
 }
+
+
+export function callsignFrequency(parsed, {limit = 0} = {}) {
+  if (parsed?.model !== 'bounded adif log' || !Array.isArray(parsed.records)) {
+    return { ok: false, reason: 'a bounded parsed ADIF log is required.' };
+  }
+  const counts = new Map();
+  for (const record of parsed.records) {
+    counts.set(record.call, (counts.get(record.call) || 0) + 1);
+  }
+  let rows = Array.from(counts.entries())
+    .map(([call, count]) => ({ call, count }))
+    .sort((a, b) => b.count - a.count || a.call.localeCompare(b.call));
+  if (Number.isInteger(limit) && limit > 0) rows = rows.slice(0, limit);
+  return { ok: true, rows, totalRecords: parsed.records.length,
+           distinctCalls: counts.size,
+           scope: 'callsign frequency over the entered parsed records; keys are the parsed CALL values' };
+}

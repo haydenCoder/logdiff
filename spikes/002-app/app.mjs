@@ -6,6 +6,7 @@ import {
   changedFieldsForMatchedKeys, serializeChangedFieldsCsv, serializeChangedFieldsJson,
   bandModeSummary, serializeSummaryCsv, serializeSummaryJson, bandModeSummaryForRange,
   duplicatePairs, serializeDuplicatePairsCsv, bandModeCrossCompare, changeFrequency,
+  callsignFrequency,
   MAX_ADIF_BYTES, MAX_RECORDS
 } from '../001-core/adif.mjs';
 import {renderDifferSummary, renderDifferTable} from './app-view.mjs';
@@ -133,7 +134,12 @@ export function wireAppPage(doc) {
       if (freqOut) {
         freqOut.textContent = freq.rows.map(r => r.field + ' (' + r.count + ')').join(', ');
       }
-      state = {...state, diff, changed, summary, cross, freq};
+      const calls = callsignFrequency(state.files.A.parsed, { limit: 5 });
+      const callsOut = doc.getElementById('top-calls');
+      if (callsOut) {
+        callsOut.textContent = calls.rows.map(r => r.call + ' (' + r.count + ')').join(', ') || '-';
+      }
+      state = {...state, diff, changed, summary, cross, freq, calls};
       statusText(`Compared ${state.files.A.name} with ${state.files.B.name} locally. ` +
         `${diff.matchedKeyCount} matched key${diff.matchedKeyCount === 1 ? '' : 's'} are counted but not listed as rows. No file content was uploaded.`);
       return true;

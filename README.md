@@ -132,3 +132,13 @@ count, sorted by descending count), so the most-changed fields are visible at a 
 `npm test` runs 49 tests; the frequency rendering reuses the tested core. Deterministic
 comparisons of the accepted parsed logs - not contact verification, on-air evidence or
 award credit.
+
+## 1.0.0 top contacts
+
+The page shows the five most-worked callsigns of the accepted log A beside the differ
+summary, from a tested frequency core (descending count then alphabetical, optional
+top-N limit, invalid logs rejected without coercion).
+
+`npm test` runs 52 tests (the 49 prior plus three callsign-frequency tests). Deterministic
+comparisons of entered parsed records - not contact verification, on-air evidence or award
+credit.
