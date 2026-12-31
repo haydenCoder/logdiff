@@ -1079,3 +1079,19 @@ export function serializeBandModeMatrixCsv(rows) {
   ].join(','));
   return [header, ...lines].join('\n') + '\n';
 }
+
+
+export function serializeModeCountsJson(rows) {
+  if (!Array.isArray(rows)) return { ok: false, reason: 'mode rows are required.' };
+  return {
+    ok: true,
+    json: {
+      schema: 'logdiff.mode-counts.1',
+      rows,
+      limitations: [
+        'First/last QSO_DATE per mode over the accepted parsed records.',
+        'Not contact verification, on-air evidence or award credit.'
+      ]
+    }
+  };
+}

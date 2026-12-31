@@ -415,3 +415,12 @@ produce only the header; non-array input is rejected without coercion.
 `npm test` runs 130 tests (the 127 prior plus three matrix tests). Deterministic
 comparisons of entered parsed records - not contact verification, on-air evidence or award
 credit.
+
+## 3.9.0 mode counts JSON
+
+`serializeModeCountsJson` exports the mode date-range rows at schema
+`logdiff.mode-counts.1` with the honest limitation strings. Non-array input is rejected and
+the JSON is stable under a stringify round trip (test pinned).
+
+`npm test` runs 132 tests (the 130 prior plus two JSON tests). Deterministic comparisons of
+entered parsed records - not contact verification, on-air evidence or award credit.
