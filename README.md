@@ -162,3 +162,13 @@ parsed logs and malformed filter dates are rejected without coercion.
 
 `npm test` runs 58 tests (the 55 prior plus three range tests). Deterministic comparisons
 of entered parsed records - not contact verification, on-air evidence or award credit.
+
+## 1.3.0 per-band date ranges
+
+`bandDateRanges` reports the first and last QSO_DATE and the contact count per band over
+the accepted log, sorted by band name, with a blank-band row for records that carry no
+BAND field (never dropped). Invalid parsed logs are rejected without coercion.
+
+`npm test` runs 61 tests (the 58 prior plus three band-range tests). Deterministic
+comparisons of entered parsed records - not contact verification, on-air evidence or award
+credit.

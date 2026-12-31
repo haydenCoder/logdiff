@@ -672,3 +672,24 @@ export function logDateRange(parsed, {filterDate = ''} = {}) {
   return { ok: true, minDate, maxDate, spanDays, recordCount: records.length,
            scope: 'min/max of the QSO_DATE values in the accepted parsed records' };
 }
+
+
+export function bandDateRanges(parsed) {
+  if (parsed?.model !== 'bounded adif log' || !Array.isArray(parsed.records)) {
+    return { ok: false, reason: 'a bounded parsed ADIF log is required.' };
+  }
+  const groups = new Map();
+  for (const record of parsed.records) {
+    const band = record.band || '';
+    if (!groups.has(band)) groups.set(band, []);
+    groups.get(band).push(record.qsoDate);
+  }
+  const rows = [];
+  for (const [band, dates] of groups) {
+    const sorted = [...dates].sort();
+    rows.push({ band, firstDate: sorted[0], lastDate: sorted[sorted.length - 1], count: dates.length });
+  }
+  rows.sort((a, b) => a.band.localeCompare(b.band));
+  return { ok: true, rows,
+           scope: 'first/last QSO_DATE per band over the accepted parsed records; blank band is a real row' };
+}
