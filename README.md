@@ -113,3 +113,13 @@ differ summary. Missing band/mode compares as a blank pair and is never dropped.
 `npm test` runs 46 tests (the 43 prior plus three cross-compare tests). Deterministic
 comparisons of the two accepted parsed logs - not contact verification, on-air evidence or
 award credit.
+
+## 0.8.0 changed-field frequency
+
+The changed-fields report gains a frequency histogram: one row per changed field with the
+count of matched keys where it differs, sorted by descending count then alphabetical name.
+Invalid result shapes are rejected without coercion.
+
+`npm test` runs 49 tests (the 46 prior plus three frequency tests). Deterministic
+comparisons of the accepted parsed logs - not contact verification, on-air evidence or
+award credit.

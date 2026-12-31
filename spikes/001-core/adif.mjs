@@ -587,3 +587,19 @@ export function bandModeCrossCompare(parsedA, parsedB) {
   return { ok: true, rows,
            scope: 'band/mode pairs across the two accepted parsed logs; missing band/mode compares as a blank pair' };
 }
+
+
+export function changeFrequency(changedResult) {
+  if (!changedResult?.ok) return { ok: false, reason: 'a changed-fields result is required.' };
+  const counts = new Map();
+  for (const rec of changedResult.changedRecords) {
+    for (const f of rec.fields) {
+      counts.set(f.field, (counts.get(f.field) || 0) + 1);
+    }
+  }
+  const rows = Array.from(counts.entries())
+    .map(([field, count]) => ({ field, count }))
+    .sort((a, b) => b.count - a.count || a.field.localeCompare(b.field));
+  return { ok: true, rows,
+           scope: 'changed-field frequency across the matched keys of the accepted logs' };
+}
