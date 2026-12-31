@@ -172,3 +172,13 @@ BAND field (never dropped). Invalid parsed logs are rejected without coercion.
 `npm test` runs 61 tests (the 58 prior plus three band-range tests). Deterministic
 comparisons of entered parsed records - not contact verification, on-air evidence or award
 credit.
+
+## 1.4.0 per-mode date ranges
+
+`modeDateRanges` reports the first and last QSO_DATE and the contact count per mode over
+the accepted log, sorted by mode name, with a blank-mode row for records that carry no
+MODE field. Invalid parsed logs are rejected without coercion.
+
+`npm test` runs 64 tests (the 61 prior plus three mode-range tests). Deterministic
+comparisons of entered parsed records - not contact verification, on-air evidence or award
+credit.

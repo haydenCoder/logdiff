@@ -693,3 +693,24 @@ export function bandDateRanges(parsed) {
   return { ok: true, rows,
            scope: 'first/last QSO_DATE per band over the accepted parsed records; blank band is a real row' };
 }
+
+
+export function modeDateRanges(parsed) {
+  if (parsed?.model !== 'bounded adif log' || !Array.isArray(parsed.records)) {
+    return { ok: false, reason: 'a bounded parsed ADIF log is required.' };
+  }
+  const groups = new Map();
+  for (const record of parsed.records) {
+    const mode = record.mode || '';
+    if (!groups.has(mode)) groups.set(mode, []);
+    groups.get(mode).push(record.qsoDate);
+  }
+  const rows = [];
+  for (const [mode, dates] of groups) {
+    const sorted = [...dates].sort();
+    rows.push({ mode, firstDate: sorted[0], lastDate: sorted[sorted.length - 1], count: dates.length });
+  }
+  rows.sort((a, b) => a.mode.localeCompare(b.mode));
+  return { ok: true, rows,
+           scope: 'first/last QSO_DATE per mode over the accepted parsed records; blank mode is a real row' };
+}
