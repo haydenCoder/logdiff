@@ -714,3 +714,27 @@ export function modeDateRanges(parsed) {
   return { ok: true, rows,
            scope: 'first/last QSO_DATE per mode over the accepted parsed records; blank mode is a real row' };
 }
+
+
+export function fieldLengthSummary(parsed) {
+  if (parsed?.model !== 'bounded adif log' || !Array.isArray(parsed.records)) {
+    return { ok: false, reason: 'a bounded parsed ADIF log is required.' };
+  }
+  const lengths = new Map();
+  for (const record of parsed.records) {
+    for (const [tag, value] of Object.entries(record.fields)) {
+      if (!lengths.has(tag)) lengths.set(tag, []);
+      lengths.get(tag).push(value.length);
+    }
+  }
+  const rows = [];
+  for (const [field, lens] of lengths) {
+    const min = Math.min(...lens);
+    const max = Math.max(...lens);
+    const mean = lens.reduce((s, n) => s + n, 0) / lens.length;
+    rows.push({ field, count: lens.length, min, max, mean: Number(mean.toFixed(3)) });
+  }
+  rows.sort((a, b) => a.field.localeCompare(b.field));
+  return { ok: true, rows,
+           scope: 'per-field value-length statistics over the accepted parsed records' };
+}

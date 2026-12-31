@@ -182,3 +182,13 @@ MODE field. Invalid parsed logs are rejected without coercion.
 `npm test` runs 64 tests (the 61 prior plus three mode-range tests). Deterministic
 comparisons of entered parsed records - not contact verification, on-air evidence or award
 credit.
+
+## 1.5.0 field length summary
+
+`fieldLengthSummary` reports per-field value-length statistics (count, min, max, mean) over
+the accepted log, sorted alphabetically by field name. Invalid parsed logs are rejected
+without coercion.
+
+`npm test` runs 67 tests (the 64 prior plus three length-summary tests). Deterministic
+comparisons of entered parsed records - not contact verification, on-air evidence or award
+credit.
