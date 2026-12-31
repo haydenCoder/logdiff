@@ -738,3 +738,36 @@ export function fieldLengthSummary(parsed) {
   return { ok: true, rows,
            scope: 'per-field value-length statistics over the accepted parsed records' };
 }
+
+
+export function timeGapSummary(parsed) {
+  if (parsed?.model !== 'bounded adif log' || !Array.isArray(parsed.records)) {
+    return { ok: false, reason: 'a bounded parsed ADIF log is required.' };
+  }
+  if (parsed.records.length < 2) {
+    return { ok: true, largestGapMinutes: 0, recordCount: parsed.records.length,
+             scope: 'time gaps need at least two records' };
+  }
+  const sorted = [...parsed.records].sort((a, b) =>
+    a.qsoDate === b.qsoDate
+      ? a.timeOn.localeCompare(b.timeOn)
+      : a.qsoDate.localeCompare(b.qsoDate));
+  const toMin = r => {
+    const day = Date.UTC(Number(r.qsoDate.slice(0, 4)), Number(r.qsoDate.slice(4, 6)) - 1, Number(r.qsoDate.slice(6, 8)));
+    const t = r.timeOn;
+    const minutes = Number(t.slice(0, 2)) * 60 + Number(t.slice(2, 4)) * 0 + Number(t.slice(4, 6)) / 60;
+    return day / 60000 + Number(t.slice(0, 2)) * 60 + Number(t.slice(2, 4)) + Number(t.slice(4, 6)) / 60;
+  };
+  let largest = 0, gapStartRecord = 0, gapEndRecord = 0;
+  for (let i = 1; i < sorted.length; i += 1) {
+    const gap = toMin(sorted[i]) - toMin(sorted[i - 1]);
+    if (gap > largest) {
+      largest = gap;
+      gapStartRecord = sorted[i - 1].index;
+      gapEndRecord = sorted[i].index;
+    }
+  }
+  return { ok: true, largestGapMinutes: Number(largest.toFixed(3)),
+           gapStartRecord, gapEndRecord, recordCount: parsed.records.length,
+           scope: 'consecutive-contact gaps in UTC over the sorted accepted records' };
+}

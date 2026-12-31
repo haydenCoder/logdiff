@@ -192,3 +192,13 @@ without coercion.
 `npm test` runs 67 tests (the 64 prior plus three length-summary tests). Deterministic
 comparisons of entered parsed records - not contact verification, on-air evidence or award
 credit.
+
+## 1.6.0 time-gap summary
+
+`timeGapSummary` sorts the accepted log by UTC date/time and reports the largest gap
+between consecutive contacts in minutes, with the source record numbers of both endpoints
+and the record count. A single-record log has no gap; invalid logs are rejected without
+coercion.
+
+`npm test` runs 70 tests (the 67 prior plus three gap tests). Deterministic comparisons of
+entered parsed records - not contact verification, on-air evidence or award credit.
