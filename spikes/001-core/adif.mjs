@@ -1032,3 +1032,20 @@ export function recordsInTimeWindow(parsed, {utcDate, startHHMM, endHHMM} = {}) 
   return { ok: true, records: kept,
            scope: 'records on the entered date whose TIME_ON falls inside the inclusive HHMM window' };
 }
+
+
+export function serializePrefixClustersJson(clusters, {prefixLength = 2} = {}) {
+  if (!Array.isArray(clusters)) return { ok: false, reason: 'prefix clusters are required.' };
+  return {
+    ok: true,
+    json: {
+      schema: 'logdiff.prefix-clusters.1',
+      prefixLength,
+      clusters,
+      limitations: [
+        'Callsigns clustered by leading prefix characters over the accepted parsed records.',
+        'Not contact verification, on-air evidence or award credit.'
+      ]
+    }
+  };
+}

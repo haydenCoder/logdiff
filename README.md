@@ -378,3 +378,12 @@ are rejected). Invalid inputs are rejected without coercion.
 `npm test` runs 119 tests (the 116 prior plus three window tests). Deterministic
 comparisons of entered parsed records - not contact verification, on-air evidence or award
 credit.
+
+## 3.5.0 prefix clusters JSON
+
+`serializePrefixClustersJson` exports the clusters at schema `logdiff.prefix-clusters.1`
+with the requested prefix length and the honest limitation strings. Non-array input is
+rejected and the JSON is stable under a stringify round trip (test pinned).
+
+`npm test` runs 121 tests (the 119 prior plus two JSON tests). Deterministic comparisons of
+entered parsed records - not contact verification, on-air evidence or award credit.
