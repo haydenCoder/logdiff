@@ -79,3 +79,14 @@ round trips (tests pinned).
 
 `npm test` runs 35 tests (the 31 prior plus four export tests). Deterministic comparisons of
 the two accepted parsed logs - not contact verification, on-air evidence or award credit.
+
+## 0.5.0 inclusive date-range summary
+
+The band/mode summary gains inclusive QSO_DATE bounds: only records inside the range are
+summarized, the excluded count is reported explicitly, an open bound (blank) keeps that
+side unbounded, and invalid or reversed bounds are rejected without coercion.
+
+`npm test` runs 39 tests (the 35 prior plus four range tests: inclusive filtering, open
+bounds, invalid-bounds rejection and the everything-excluded case). Deterministic
+arithmetic on the entered parsed records - not contact verification, on-air evidence or
+award credit.

@@ -474,3 +474,47 @@ export function serializeSummaryJson(result, meta = {}) {
     }
   };
 }
+
+
+export function bandModeSummaryForRange(parsed, {startDate = '', endDate = ''} = {}) {
+  if (parsed?.model !== 'bounded adif log' || !Array.isArray(parsed.records)) {
+    return { ok: false, reason: 'a bounded parsed ADIF log is required.' };
+  }
+  const validate = (v, name) => {
+    if (v === '') return null;
+    if (typeof v !== 'string' || !/^\d{8}$/.test(v)) return name + ' must be YYYYMMDD or empty.';
+    const y = Number(v.slice(0, 4)), m = Number(v.slice(4, 6)), d = Number(v.slice(6, 8));
+    if (y < 1900 || y > 2099 || m < 1 || m > 12 || d < 1 || d > 31) return name + ' is not a real calendar date.';
+    return null;
+  };
+  const errS = validate(startDate, 'startDate');
+  if (errS) return { ok: false, reason: errS };
+  const errE = validate(endDate, 'endDate');
+  if (errE) return { ok: false, reason: errE };
+  if (startDate && endDate && startDate > endDate) {
+    return { ok: false, reason: 'startDate must not be after endDate.' };
+  }
+  const included = [];
+  let excluded = 0;
+  for (const record of parsed.records) {
+    const date = record.qsoDate;
+    if ((startDate && date < startDate) || (endDate && date > endDate)) {
+      excluded += 1;
+      continue;
+    }
+    included.push(record);
+  }
+  const groups = new Map();
+  for (const record of included) {
+    const band = record.band || '';
+    const mode = record.mode || '';
+    const key = band + '\u0000' + mode;
+    if (!groups.has(key)) groups.set(key, { band, mode, count: 0 });
+    groups.get(key).count += 1;
+  }
+  const rows = Array.from(groups.values()).sort((a, b) =>
+    a.band.localeCompare(b.band) || a.mode.localeCompare(b.mode));
+  return { ok: true, rows, includedRecords: included.length, excludedRecords: excluded,
+           startDate, endDate,
+           scope: 'inclusive QSO_DATE bounds on the entered parsed records; missing band/mode is a blank row' };
+}

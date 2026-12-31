@@ -4,7 +4,7 @@
 import {
   parseAdif, diffAdif, serializeDiffCsv, serializeDiffJson,
   changedFieldsForMatchedKeys, serializeChangedFieldsCsv, serializeChangedFieldsJson,
-  bandModeSummary, serializeSummaryCsv, serializeSummaryJson,
+  bandModeSummary, serializeSummaryCsv, serializeSummaryJson, bandModeSummaryForRange,
   MAX_ADIF_BYTES, MAX_RECORDS
 } from '../001-core/adif.mjs';
 import {renderDifferSummary, renderDifferTable} from './app-view.mjs';
@@ -61,7 +61,9 @@ function renderSummary(doc, summary) {
   }
   if (table) table.hidden = summary.rows.length === 0;
   const total = doc.getElementById('summary-total');
-  if (total) total.textContent = String(summary.totalRecords);
+  if (total) total.textContent = String(summary.totalRecords !== undefined ? summary.totalRecords : (summary.includedRecords || 0));
+  const excluded = doc.getElementById('summary-excluded');
+  if (excluded) excluded.textContent = String(summary.excludedRecords || 0);
   const csv = doc.getElementById('summary-csv');
   if (csv) csv.disabled = summary.rows.length === 0;
   const sj = doc.getElementById('summary-json');
@@ -154,6 +156,17 @@ export function wireAppPage(doc) {
     return serializeSummaryCsv(state.summary);
   }
 
+  function recomputeSummaryRange() {
+    if (!state.files.A) throw new Error('Load log A before recomputing the summary.');
+    const result = bandModeSummaryForRange(state.files.A.parsed, {
+      startDate: doc.getElementById('summary-start').value.trim(),
+      endDate: doc.getElementById('summary-end').value.trim()
+    });
+    if (!result.ok) throw new Error(result.reason);
+    renderSummary(doc, result);
+    return result;
+  }
+
   function serializeChangedJsonExport() {
     if (!state.changed) throw new Error('Compute a difference before exporting changed-fields JSON.');
     return JSON.stringify(serializeChangedFieldsJson(state.changed, {page: 'logdiff-app'}).json, null, 2) + '\n';
@@ -173,6 +186,7 @@ export function wireAppPage(doc) {
     serializeSummaryCsvExport,
     serializeChangedJsonExport,
     serializeSummaryJsonExport,
+    recomputeSummaryRange,
     serializeJson,
     get state() {
       return {...state, files: {...state.files}};
@@ -244,5 +258,15 @@ if (typeof document !== 'undefined') {
   });
   document.getElementById('changed-json').addEventListener('click', () => {
     save('logdiff-changed-fields.json', page.serializeChangedJsonExport(), 'application/json');
+  });
+  document.getElementById('summary-recalc').addEventListener('click', () => {
+    try {
+      page.recomputeSummaryRange();
+      document.getElementById('error').hidden = true;
+    } catch (error) {
+      const box = document.getElementById('error');
+      box.hidden = false;
+      box.textContent = error.message;
+    }
   });
 }
