@@ -1065,3 +1065,17 @@ export function serializeDailyCsv(rows) {
   const lines = rows.map(r => [r.date, String(r.count)].join(','));
   return header + '\n' + lines.join('\n') + (lines.length ? '\n' : '');
 }
+
+
+export function serializeBandModeMatrixCsv(rows) {
+  if (!Array.isArray(rows)) throw new TypeError('band/mode rows are required.');
+  const bands = [...new Set(rows.map(r => r.band))].sort();
+  const modes = [...new Set(rows.map(r => r.mode))].sort();
+  const lookup = new Map(rows.map(r => [r.band + '\u0000' + r.mode, r.count]));
+  const header = ['band', ...modes].join(',');
+  const lines = bands.map(band => [
+    band,
+    ...modes.map(mode => String(lookup.get(band + '\u0000' + mode) || 0))
+  ].join(','));
+  return [header, ...lines].join('\n') + '\n';
+}

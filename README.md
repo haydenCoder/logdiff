@@ -405,3 +405,13 @@ coercion.
 
 `npm test` runs 127 tests (the 124 prior plus three CSV tests). Deterministic comparisons
 of entered parsed records - not contact verification, on-air evidence or award credit.
+
+## 3.8.0 band/mode matrix CSV
+
+`serializeBandModeMatrixCsv` pivots the band/mode rows into a band-rows x mode-columns
+count matrix with alphabetically sorted columns and zero-filled absent pairs. Empty rows
+produce only the header; non-array input is rejected without coercion.
+
+`npm test` runs 130 tests (the 127 prior plus three matrix tests). Deterministic
+comparisons of entered parsed records - not contact verification, on-air evidence or award
+credit.
