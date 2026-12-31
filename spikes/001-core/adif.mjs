@@ -621,3 +621,31 @@ export function callsignFrequency(parsed, {limit = 0} = {}) {
            distinctCalls: counts.size,
            scope: 'callsign frequency over the entered parsed records; keys are the parsed CALL values' };
 }
+
+
+export function serializeAdif(parsed, {programId = 'logdiff'} = {}) {
+  if (parsed?.model !== 'bounded adif log' || !Array.isArray(parsed.records)) {
+    return { ok: false, reason: 'a bounded parsed ADIF log is required.' };
+  }
+  const program = typeof programId === 'string' && programId.trim() ? programId.trim().slice(0, 40) : 'logdiff';
+  const lines = [
+    'Logdiff synthetic re-export of the accepted parsed log; not an original capture.',
+    `<ADIF_VER:5>3.1.4<PROGRAMID:${program.length}>${program}<EOH>`
+  ];
+  const LEADING = ['CALL', 'QSO_DATE', 'TIME_ON'];
+  for (const record of parsed.records) {
+    const fields = Object.entries(record.fields)
+      .sort((a, b) => {
+        const ai = LEADING.indexOf(a[0]);
+        const bi = LEADING.indexOf(b[0]);
+        if (ai !== -1 || bi !== -1) {
+          return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
+        }
+        return a[0].localeCompare(b[0]);
+      });
+    const parts = fields.map(([tag, value]) => `<${tag}:${value.length}>${value}`);
+    lines.push(parts.join('') + '<EOR>');
+  }
+  return { ok: true, text: lines.join('\n') + '\n', recordCount: parsed.records.length,
+           scope: 'bounded deterministic re-serialization of the accepted parsed log' };
+}

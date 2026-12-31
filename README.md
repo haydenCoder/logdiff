@@ -142,3 +142,14 @@ top-N limit, invalid logs rejected without coercion).
 `npm test` runs 52 tests (the 49 prior plus three callsign-frequency tests). Deterministic
 comparisons of entered parsed records - not contact verification, on-air evidence or award
 credit.
+
+## 1.1.0 bounded ADIF re-export
+
+The accepted parsed log re-serializes to a deterministic synthetic ADIF text: fixed
+CALL/QSO_DATE/TIME_ON leading order, remaining fields alphabetical, a clearly labelled
+synthetic header (never the original capture), and a round trip that re-parses to the same
+record count and field values. Invalid parsed logs are rejected without coercion.
+
+`npm test` runs 55 tests (the 52 prior plus three re-export tests). Deterministic
+comparisons of entered parsed records - not contact verification, on-air evidence or award
+credit.
