@@ -4,7 +4,7 @@ A local-first ADIF log differ for amateur radio. It parses two bounded ADIF (`.a
 
 ## Current status
 
-Research prototype 4.1.0. The core parser, the differ and the browser page have been exercised with deterministic synthetic fixtures and a stub-document test suite. This is not a claim of a completed project, contest-grade log auditing, or approved reward hours.
+Research prototype 4.2.0. The core parser, the differ and the browser page have been exercised with deterministic synthetic fixtures and a stub-document test suite. This is not a claim of a completed project, contest-grade log auditing, or approved reward hours.
 
 ## What it does
 
@@ -442,5 +442,16 @@ that the README states the same prototype version as `package.json` — a real c
 README still said 0.2.0 while the package was at 4.0.0, now synchronized.
 
 `npm test` runs 136 tests (the 134 prior plus two deploy/page tests). Deterministic
+comparisons of entered parsed records - not contact verification, on-air evidence or award
+credit.
+
+## 4.2.0 committed demo pair pinning
+
+New tests pin the committed demo pair (demo-log-a/b.adi): the changed-fields result is
+deterministic with strictly differing inA/inB values, and the merge preview conserves
+counts exactly as machine-derived (8 A records + 7 B records -> 10 unique, 5 duplicates
+skipped, 7 taken from A and 3 from B, including one internal A duplicate).
+
+`npm test` runs 138 tests (the 136 prior plus two fixture tests). Deterministic
 comparisons of entered parsed records - not contact verification, on-air evidence or award
 credit.
