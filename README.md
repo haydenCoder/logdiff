@@ -212,3 +212,14 @@ without coercion.
 `npm test` runs 72 tests (the 70 prior plus two histogram tests). Deterministic
 comparisons of entered parsed records - not contact verification, on-air evidence or award
 credit.
+
+## 1.8.0 callsign prefix clusters
+
+`callsignPrefixClusters` groups the accepted log's callsigns by their leading prefix
+characters (1-6, default 2) with per-cluster contact counts and distinct calls, sorted by
+descending count then prefix. Invalid parsed logs and bounds are rejected without
+coercion.
+
+`npm test` runs 75 tests (the 72 prior plus three cluster tests). Deterministic
+comparisons of entered parsed records - not contact verification, on-air evidence or award
+credit.

@@ -787,3 +787,24 @@ export function dailyHistogram(parsed) {
   return { ok: true, rows, totalRecords: parsed.records.length, activeDays: rows.length,
            scope: 'contacts per UTC date over the accepted parsed records' };
 }
+
+
+export function callsignPrefixClusters(parsed, {prefixLength = 2} = {}) {
+  if (parsed?.model !== 'bounded adif log' || !Array.isArray(parsed.records)) {
+    return { ok: false, reason: 'a bounded parsed ADIF log is required.' };
+  }
+  if (!Number.isInteger(prefixLength) || prefixLength < 1 || prefixLength > 6) {
+    return { ok: false, reason: 'prefixLength must be an integer between 1 and 6.' };
+  }
+  const groups = new Map();
+  for (const record of parsed.records) {
+    const prefix = record.call.toUpperCase().slice(0, prefixLength);
+    if (!groups.has(prefix)) groups.set(prefix, { prefix, count: 0, calls: new Set() });
+    groups.get(prefix).count += 1;
+    groups.get(prefix).calls.add(record.call);
+  }
+  const rows = Array.from(groups.values()).map(g => ({ ...g, calls: [...g.calls].sort() }));
+  rows.sort((a, b) => b.count - a.count || a.prefix.localeCompare(b.prefix));
+  return { ok: true, clusters: rows,
+           scope: 'callsigns clustered by their leading prefix characters, case-insensitive' };
+}
