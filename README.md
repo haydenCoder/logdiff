@@ -299,3 +299,13 @@ duplicates preserved (the export is lossless; deduplication is a separate explic
 `npm test` runs 98 tests (the 95 prior plus three round-trip tests). Deterministic
 comparisons of entered parsed records - not contact verification, on-air evidence or award
 credit.
+
+## 2.7.0 optional deduped re-export
+
+`serializeAdif` gains an explicit `dedupe` option: one record per exact key survives, the
+skipped-copy count is reported as `duplicatesRemoved`, and the default (no flag) keeps the
+lossless 2.6.0 behavior unchanged. Invalid parsed logs are rejected without coercion.
+
+`npm test` runs 101 tests (the 98 prior plus three dedupe tests). Deterministic
+comparisons of entered parsed records - not contact verification, on-air evidence or award
+credit.

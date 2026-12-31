@@ -623,7 +623,7 @@ export function callsignFrequency(parsed, {limit = 0} = {}) {
 }
 
 
-export function serializeAdif(parsed, {programId = 'logdiff'} = {}) {
+export function serializeAdif(parsed, {programId = 'logdiff', dedupe = false} = {}) {
   if (parsed?.model !== 'bounded adif log' || !Array.isArray(parsed.records)) {
     return { ok: false, reason: 'a bounded parsed ADIF log is required.' };
   }
@@ -633,7 +633,16 @@ export function serializeAdif(parsed, {programId = 'logdiff'} = {}) {
     `<ADIF_VER:5>3.1.4<PROGRAMID:${program.length}>${program}<EOH>`
   ];
   const LEADING = ['CALL', 'QSO_DATE', 'TIME_ON'];
-  for (const record of parsed.records) {
+  const seenKeys = new Set();
+  let duplicatesRemoved = 0;
+  const records = dedupe
+    ? parsed.records.filter(r => {
+        if (seenKeys.has(r.key)) { duplicatesRemoved += 1; return false; }
+        seenKeys.add(r.key);
+        return true;
+      })
+    : parsed.records;
+  for (const record of records) {
     const fields = Object.entries(record.fields)
       .sort((a, b) => {
         const ai = LEADING.indexOf(a[0]);
@@ -646,7 +655,8 @@ export function serializeAdif(parsed, {programId = 'logdiff'} = {}) {
     const parts = fields.map(([tag, value]) => `<${tag}:${value.length}>${value}`);
     lines.push(parts.join('') + '<EOR>');
   }
-  return { ok: true, text: lines.join('\n') + '\n', recordCount: parsed.records.length,
+  return { ok: true, text: lines.join('\n') + '\n', recordCount: records.length,
+           duplicatesRemoved,
            scope: 'bounded deterministic re-serialization of the accepted parsed log' };
 }
 
