@@ -360,3 +360,48 @@ export function serializeDiffJson(diff, meta = {}) {
     ...meta
   }, null, 2) + '\n';
 }
+
+
+export function changedFieldsForMatchedKeys(parsedA, parsedB) {
+  if (parsedA?.model !== 'bounded adif log' || !Array.isArray(parsedA.records)) {
+    return { ok: false, reason: 'a bounded parsed ADIF log is required for file A' };
+  }
+  if (parsedB?.model !== 'bounded adif log' || !Array.isArray(parsedB.records)) {
+    return { ok: false, reason: 'a bounded parsed ADIF log is required for file B' };
+  }
+  const groupsA = groupByKey(parsedA);
+  const groupsB = groupByKey(parsedB);
+  const changedRecords = [];
+  let matchedKeys = 0;
+  const sortedKeys = Array.from(groupsA.keys()).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  for (const key of sortedKeys) {
+    if (!groupsB.has(key)) continue;
+    matchedKeys += 1;
+    const recA = groupsA.get(key)[0];
+    const recB = groupsB.get(key)[0];
+    const fields = [];
+    const tags = Array.from(new Set([...Object.keys(recA.fields), ...Object.keys(recB.fields)])).sort();
+    for (const tag of tags) {
+      const inA = recA.fields[tag] !== undefined ? recA.fields[tag] : '';
+      const inB = recB.fields[tag] !== undefined ? recB.fields[tag] : '';
+      if (inA !== inB) {
+        fields.push({ field: tag.toLowerCase(), inA, inB });
+      }
+    }
+    if (fields.length) changedRecords.push({ key, fields });
+  }
+  return { ok: true, matchedKeys, changedRecords, scope: 'matched keys only; single-occurrence keys compare their first records; keys present in one file are out of scope' };
+}
+
+export function serializeChangedFieldsCsv(result) {
+  if (!result?.ok) throw new TypeError('a changed-fields result is required.');
+  const header = 'qso_key,field,in_file_a,in_file_b';
+  const lines = [header];
+  for (const rec of result.changedRecords) {
+    for (const f of rec.fields) {
+      for (const value of [rec.key, f.field, f.inA, f.inB]) assertCsvSafe(value, 'changed fields');
+      lines.push([rec.key, f.field, f.inA, f.inB].join(','));
+    }
+  }
+  return lines.join('\n') + '\n';
+}

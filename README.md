@@ -4,7 +4,7 @@ A local-first ADIF log differ for amateur radio. It parses two bounded ADIF (`.a
 
 ## Current status
 
-Research prototype 0.1.0. The core parser, the differ and the browser page have been exercised with deterministic synthetic fixtures and a stub-document test suite. This is not a claim of a completed project, contest-grade log auditing, or approved reward hours.
+Research prototype 0.2.0. The core parser, the differ and the browser page have been exercised with deterministic synthetic fixtures and a stub-document test suite. This is not a claim of a completed project, contest-grade log auditing, or approved reward hours.
 
 ## What it does
 
@@ -44,3 +44,16 @@ Open `http://localhost:8000/` and either load two of your own `.adi` files or cl
 
 - ADIF field and record conventions follow the Amateur Data Interchange Format in common use for log interchange; this implementation deliberately stays inside the bounded profile described above.
 - Development and review were tool-assisted. The claims here describe actual repository code and executed verification, not a purported on-air trial.
+
+## 0.2.0 changed fields on matched contacts
+
+The differ now also reports field-level changes: for every contact key (callsign, UTC date,
+UTC time) present in both logs, each differing field is listed with its value in file A and
+in file B. A field present in one file and absent in the other is reported as a change
+(value versus empty string), never silently ignored. The page renders the matched-key count,
+the changed-record count and a real `logdiff-changed-fields.csv` download with the fixed
+header `qso_key,field,in_file_a,in_file_b`.
+
+`npm test` runs 27 tests (16 core, 5 changed-fields, 6 page wiring). This is a deterministic
+comparison of the two accepted parsed logs - not contact verification, on-air evidence or
+award credit.

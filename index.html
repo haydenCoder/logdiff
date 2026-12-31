@@ -10,5 +10,21 @@
 <section id="differ-panel" class="panel" hidden><h2>Difference report</h2><dl id="differ-summary" aria-label="Bounded set-difference summary"></dl><div id="differ-table-wrapper"><table id="differ-table"></table></div><p id="differ-note" class="note"></p><button id="export-csv" disabled>Download difference CSV</button> <button id="export-json" disabled>Download difference JSON</button><p class="note">This is not an on-air log, not a checker for contest or award credits, and not evidence that any radio transmission or reception occurred. The bundled demo pair is synthetic software-generated data labelled as demo data in its comment fields.</p></section>
 </div>
 </main><footer>Feasibility prototype for comparing ADIF log exports; ADIF is the Amateur Data Interchange Format. Processing stays on this machine.</footer>
+
+<section id="changed-panel" class="panel" hidden>
+  <h2>Changed fields on matched contacts</h2>
+  <p>For contacts whose callsign, date and time key match in both logs, every differing
+  field is listed with both values. A field present in one file and absent in the other is a
+  change (value versus empty), never silently ignored.</p>
+  <div class="summary-row"><span>Matched keys</span><output id="changed-matched">0</output></div>
+  <div class="summary-row"><span>Records with changes</span><output id="changed-count">0</output></div>
+  <button id="changed-csv" type="button" disabled>Download changed fields CSV</button>
+  <table id="changed-table" hidden>
+    <thead><tr><th>QSO key</th><th>Field</th><th>In file A</th><th>In file B</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p class="note">Field-level comparison of the two accepted parsed logs. This is arithmetic
+  on entered records, not contact verification, on-air evidence or award credit.</p>
+</section>
 <script type="module" src="./spikes/002-app/app.mjs"></script>
 </body></html>

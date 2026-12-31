@@ -36,10 +36,16 @@ class Element {
   }
 }
 function fakeDocument() {
-  const ids = ['file-a', 'file-b', 'example', 'status', 'error', 'differ-panel', 'differ-summary', 'differ-table', 'differ-note', 'export-csv', 'export-json'];
+  const ids = ['file-a', 'file-b', 'example', 'status', 'error', 'differ-panel', 'differ-summary', 'differ-table', 'differ-note', 'export-csv', 'export-json', 'changed-panel', 'changed-table', 'changed-matched', 'changed-count', 'changed-csv'];
   const nodes = new Map(ids.map(id => [id, new Element('div', id)]));
   // Mirror the initial markup state of the real page.
   nodes.get('differ-panel').hidden = true;
+  nodes.get('changed-panel').hidden = true;
+  nodes.get('changed-csv').disabled = true;
+  // the changed table needs a tbody child for renderChangedFields
+  nodes.set('changed-tbody', new Element('tbody', 'changed-tbody'));
+  const changedTable = nodes.get('changed-table');
+  changedTable.querySelector = () => nodes.get('changed-tbody') || null;
   nodes.get('error').hidden = true;
   nodes.get('export-csv').disabled = true;
   nodes.get('export-json').disabled = true;
