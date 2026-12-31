@@ -328,3 +328,13 @@ total with the skipped-duplicate count, rendered from the tested core without ne
 
 `npm test` runs 104 tests; the panel reuses the tested core. Deterministic comparisons of
 the accepted parsed logs - not contact verification, on-air evidence or award credit.
+
+## 3.0.0 per-band ADIF export
+
+`serializeAdifByBand` re-exports only the records whose BAND matches the entered one
+case-insensitively, reporting the excluded count; no match yields an empty export rather
+than an error. Invalid bands and logs are rejected without coercion.
+
+`npm test` runs 107 tests (the 104 prior plus three band-export tests). Deterministic
+comparisons of entered parsed records - not contact verification, on-air evidence or award
+credit.
