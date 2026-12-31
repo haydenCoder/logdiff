@@ -1011,3 +1011,24 @@ export function hourlyHistogram(parsed) {
   return { ok: true, rows, totalRecords: parsed.records.length,
            scope: 'contacts per UTC hour over the accepted parsed records' };
 }
+
+
+export function recordsInTimeWindow(parsed, {utcDate, startHHMM, endHHMM} = {}) {
+  if (parsed?.model !== 'bounded adif log' || !Array.isArray(parsed.records)) {
+    return { ok: false, reason: 'a bounded parsed ADIF log is required.' };
+  }
+  if (!/^\d{8}$/.test(utcDate || '')) {
+    return { ok: false, reason: 'utcDate must be YYYYMMDD.' };
+  }
+  const validHHMM = v => /^([01]\d|2[0-3])[0-5]\d$/.test(v || '');
+  if (!validHHMM(startHHMM) || !validHHMM(endHHMM)) {
+    return { ok: false, reason: 'startHHMM and endHHMM must be HHMM between 0000 and 2359.' };
+  }
+  if (startHHMM > endHHMM) {
+    return { ok: false, reason: 'startHHMM must not exceed endHHMM.' };
+  }
+  const kept = parsed.records.filter(r =>
+    r.qsoDate === utcDate && r.timeOn.slice(0, 4) >= startHHMM && r.timeOn.slice(0, 4) <= endHHMM);
+  return { ok: true, records: kept,
+           scope: 'records on the entered date whose TIME_ON falls inside the inclusive HHMM window' };
+}

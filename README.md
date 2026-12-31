@@ -368,3 +368,13 @@ number; invalid parsed logs are rejected without coercion.
 `npm test` runs 116 tests (the 113 prior plus three hourly tests). Deterministic
 comparisons of entered parsed records - not contact verification, on-air evidence or award
 credit.
+
+## 3.4.0 time-window record filter
+
+`recordsInTimeWindow` selects the records on one exact UTC date whose TIME_ON falls inside
+an inclusive HHMM window, with strict validation of the date and bounds (reversed windows
+are rejected). Invalid inputs are rejected without coercion.
+
+`npm test` runs 119 tests (the 116 prior plus three window tests). Deterministic
+comparisons of entered parsed records - not contact verification, on-air evidence or award
+credit.
