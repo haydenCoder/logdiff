@@ -879,3 +879,31 @@ export function serializeDuplicateKeysCsv(result) {
   }
   return lines.join('\n') + '\n';
 }
+
+
+export function mergePreview(parsedA, parsedB) {
+  if (parsedA?.model !== 'bounded adif log' || !Array.isArray(parsedA.records)) {
+    return { ok: false, reason: 'a bounded parsed ADIF log is required for file A.' };
+  }
+  if (parsedB?.model !== 'bounded adif log' || !Array.isArray(parsedB.records)) {
+    return { ok: false, reason: 'a bounded parsed ADIF log is required for file B.' };
+  }
+  const seen = new Set();
+  const mergedKeys = [];
+  let takenFromA = 0, takenFromB = 0, duplicatesSkipped = 0;
+  for (const record of parsedA.records) {
+    if (seen.has(record.key)) { duplicatesSkipped += 1; continue; }
+    seen.add(record.key);
+    mergedKeys.push(record.key);
+    takenFromA += 1;
+  }
+  for (const record of parsedB.records) {
+    if (seen.has(record.key)) { duplicatesSkipped += 1; continue; }
+    seen.add(record.key);
+    mergedKeys.push(record.key);
+    takenFromB += 1;
+  }
+  return { ok: true, totalRecords: mergedKeys.length, takenFromA, takenFromB,
+           duplicatesSkipped, mergedKeys,
+           scope: 'merge preview by exact key; the first occurrence of a key wins and later copies are skipped and counted' };
+}

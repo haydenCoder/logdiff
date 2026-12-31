@@ -269,3 +269,13 @@ results are rejected without coercion.
 
 `npm test` runs 90 tests (the 87 prior plus three keys tests). Deterministic comparisons of
 entered parsed records - not contact verification, on-air evidence or award credit.
+
+## 2.4.0 merge preview
+
+`mergePreview` computes the union of two accepted logs by exact key: the total distinct
+records, how many were taken from each file, how many later copies were skipped and
+counted, and the merged key list in file order. The first occurrence of a key always wins.
+Invalid logs are rejected without coercion.
+
+`npm test` runs 92 tests (the 90 prior plus two merge tests). Deterministic comparisons of
+entered parsed records - not contact verification, on-air evidence or award credit.
