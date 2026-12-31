@@ -6,7 +6,7 @@ import {
   changedFieldsForMatchedKeys, serializeChangedFieldsCsv, serializeChangedFieldsJson,
   bandModeSummary, serializeSummaryCsv, serializeSummaryJson, bandModeSummaryForRange,
   duplicatePairs, serializeDuplicatePairsCsv, bandModeCrossCompare, changeFrequency,
-  callsignFrequency,
+  callsignFrequency, mergePreview,
   MAX_ADIF_BYTES, MAX_RECORDS
 } from '../001-core/adif.mjs';
 import {renderDifferSummary, renderDifferTable} from './app-view.mjs';
@@ -139,7 +139,14 @@ export function wireAppPage(doc) {
       if (callsOut) {
         callsOut.textContent = calls.rows.map(r => r.call + ' (' + r.count + ')').join(', ') || '-';
       }
-      state = {...state, diff, changed, summary, cross, freq, calls};
+      const merge = mergePreview(state.files.A.parsed, state.files.B.parsed);
+      const mergeOut = doc.getElementById('merge-summary');
+      if (mergeOut) {
+        mergeOut.textContent = merge.totalRecords + ' unique of ' +
+          (merge.takenFromA + merge.takenFromB + merge.duplicatesSkipped) +
+          ' (' + merge.duplicatesSkipped + ' duplicates skipped)';
+      }
+      state = {...state, diff, changed, summary, cross, freq, calls, merge};
       statusText(`Compared ${state.files.A.name} with ${state.files.B.name} locally. ` +
         `${diff.matchedKeyCount} matched key${diff.matchedKeyCount === 1 ? '' : 's'} are counted but not listed as rows. No file content was uploaded.`);
       return true;

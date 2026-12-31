@@ -36,7 +36,7 @@ class Element {
   }
 }
 function fakeDocument() {
-  const ids = ['file-a', 'file-b', 'example', 'status', 'error', 'differ-panel', 'differ-summary', 'differ-table', 'differ-note', 'export-csv', 'export-json', 'changed-panel', 'changed-table', 'changed-matched', 'changed-count', 'changed-csv', 'summary-panel', 'summary-table', 'summary-total', 'summary-csv', 'summary-tbody', 'summary-json', 'changed-json', 'summary-excluded', 'summary-start', 'summary-end', 'summary-recalc', 'cross-onlya', 'cross-onlyb', 'cross-both', 'freq-list', 'top-calls'];
+  const ids = ['file-a', 'file-b', 'example', 'status', 'error', 'differ-panel', 'differ-summary', 'differ-table', 'differ-note', 'export-csv', 'export-json', 'changed-panel', 'changed-table', 'changed-matched', 'changed-count', 'changed-csv', 'summary-panel', 'summary-table', 'summary-total', 'summary-csv', 'summary-tbody', 'summary-json', 'changed-json', 'summary-excluded', 'summary-start', 'summary-end', 'summary-recalc', 'cross-onlya', 'cross-onlyb', 'cross-both', 'freq-list', 'top-calls', 'merge-summary'];
   const nodes = new Map(ids.map(id => [id, new Element('div', id)]));
   // Mirror the initial markup state of the real page.
   nodes.get('differ-panel').hidden = true;

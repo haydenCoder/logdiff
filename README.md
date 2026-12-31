@@ -320,3 +320,11 @@ the originals. Invalid or reversed ranges are rejected without coercion.
 `npm test` runs 104 tests (the 101 prior plus three range tests). Deterministic
 comparisons of entered parsed records - not contact verification, on-air evidence or award
 credit.
+
+## 2.9.0 merge preview on the page
+
+The differ page shows the merge preview inline: the unique-record count against the raw
+total with the skipped-duplicate count, rendered from the tested core without new math.
+
+`npm test` runs 104 tests; the panel reuses the tested core. Deterministic comparisons of
+the accepted parsed logs - not contact verification, on-air evidence or award credit.
