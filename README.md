@@ -90,3 +90,16 @@ side unbounded, and invalid or reversed bounds are rejected without coercion.
 bounds, invalid-bounds rejection and the everything-excluded case). Deterministic
 arithmetic on the entered parsed records - not contact verification, on-air evidence or
 award credit.
+
+## 0.6.0 duplicate-pair detail export
+
+The accepted log A also exports a real `logdiff-duplicate-pairs.csv` with the fixed header
+`qso_key,record_a,record_b`: every ordered pair of records sharing an exact
+callsign/date/time key, with source record numbers. The distinct-only mode suppresses the
+pair list but still counts the duplicated key honestly. Invalid parsed logs are rejected
+without coercion.
+
+`npm test` runs 43 tests (the 39 prior plus four duplicate tests: pair enumeration, the
+distinct-only semantics, the CSV contract and invalid-log rejection). Deterministic
+comparisons of entered parsed records - not contact verification, on-air evidence or award
+credit.

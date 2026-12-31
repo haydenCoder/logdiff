@@ -518,3 +518,42 @@ export function bandModeSummaryForRange(parsed, {startDate = '', endDate = ''} =
            startDate, endDate,
            scope: 'inclusive QSO_DATE bounds on the entered parsed records; missing band/mode is a blank row' };
 }
+
+
+export function duplicatePairs(parsed, {distinctOnly = false} = {}) {
+  if (parsed?.model !== 'bounded adif log' || !Array.isArray(parsed.records)) {
+    return { ok: false, reason: 'a bounded parsed ADIF log is required.' };
+  }
+  const groups = new Map();
+  for (const record of parsed.records) {
+    if (!groups.has(record.key)) groups.set(record.key, []);
+    groups.get(record.key).push(record.index);
+  }
+  const pairs = [];
+  let duplicateKeys = 0;
+  const sortedKeys = Array.from(groups.keys()).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  for (const key of sortedKeys) {
+    const indexes = groups.get(key);
+    if (indexes.length < 2) continue;
+    duplicateKeys += 1;
+    if (distinctOnly) continue;
+    for (let i = 0; i < indexes.length; i += 1) {
+      for (let j = i + 1; j < indexes.length; j += 1) {
+        pairs.push({ key, recordA: indexes[i], recordB: indexes[j] });
+      }
+    }
+  }
+  return { ok: true, pairs, duplicateKeys,
+           scope: 'duplicate detection by exact callsign/date/time key on the entered parsed records' };
+}
+
+export function serializeDuplicatePairsCsv(result) {
+  if (!result?.ok) throw new TypeError('a duplicate-pairs result is required.');
+  const header = 'qso_key,record_a,record_b';
+  const lines = [header];
+  for (const p of result.pairs) {
+    for (const v of [p.key, String(p.recordA), String(p.recordB)]) assertCsvSafe(v, 'duplicates');
+    lines.push([p.key, p.recordA, p.recordB].join(','));
+  }
+  return lines.join('\n') + '\n';
+}

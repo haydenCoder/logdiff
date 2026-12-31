@@ -5,6 +5,7 @@ import {
   parseAdif, diffAdif, serializeDiffCsv, serializeDiffJson,
   changedFieldsForMatchedKeys, serializeChangedFieldsCsv, serializeChangedFieldsJson,
   bandModeSummary, serializeSummaryCsv, serializeSummaryJson, bandModeSummaryForRange,
+  duplicatePairs, serializeDuplicatePairsCsv,
   MAX_ADIF_BYTES, MAX_RECORDS
 } from '../001-core/adif.mjs';
 import {renderDifferSummary, renderDifferTable} from './app-view.mjs';
@@ -156,6 +157,12 @@ export function wireAppPage(doc) {
     return serializeSummaryCsv(state.summary);
   }
 
+  function exportDuplicatesCsv() {
+    if (!state.files.A) throw new Error('Load log A before exporting duplicate pairs.');
+    const result = duplicatePairs(state.files.A.parsed);
+    return serializeDuplicatePairsCsv(result);
+  }
+
   function recomputeSummaryRange() {
     if (!state.files.A) throw new Error('Load log A before recomputing the summary.');
     const result = bandModeSummaryForRange(state.files.A.parsed, {
@@ -187,6 +194,7 @@ export function wireAppPage(doc) {
     serializeChangedJsonExport,
     serializeSummaryJsonExport,
     recomputeSummaryRange,
+    exportDuplicatesCsv,
     serializeJson,
     get state() {
       return {...state, files: {...state.files}};
@@ -258,6 +266,16 @@ if (typeof document !== 'undefined') {
   });
   document.getElementById('changed-json').addEventListener('click', () => {
     save('logdiff-changed-fields.json', page.serializeChangedJsonExport(), 'application/json');
+  });
+  document.getElementById('duplicates-csv').addEventListener('click', () => {
+    try {
+      save('logdiff-duplicate-pairs.csv', page.exportDuplicatesCsv(), 'text/csv;charset=utf-8');
+      document.getElementById('error').hidden = true;
+    } catch (error) {
+      const box = document.getElementById('error');
+      box.hidden = false;
+      box.textContent = error.message;
+    }
   });
   document.getElementById('summary-recalc').addEventListener('click', () => {
     try {
