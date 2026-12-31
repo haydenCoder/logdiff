@@ -279,3 +279,13 @@ Invalid logs are rejected without coercion.
 
 `npm test` runs 92 tests (the 90 prior plus two merge tests). Deterministic comparisons of
 entered parsed records - not contact verification, on-air evidence or award credit.
+
+## 2.5.0 exclusive between-dates count
+
+`countBetweenDates` counts the accepted records strictly between two QSO_DATE bounds
+(exclusive of both), rejecting malformed or reversed bounds and invalid logs without
+coercion.
+
+`npm test` runs 95 tests (the 92 prior plus three between tests). Deterministic
+comparisons of entered parsed records - not contact verification, on-air evidence or award
+credit.

@@ -907,3 +907,20 @@ export function mergePreview(parsedA, parsedB) {
            duplicatesSkipped, mergedKeys,
            scope: 'merge preview by exact key; the first occurrence of a key wins and later copies are skipped and counted' };
 }
+
+
+export function countBetweenDates(parsed, {startDate, endDate} = {}) {
+  if (parsed?.model !== 'bounded adif log' || !Array.isArray(parsed.records)) {
+    return { ok: false, reason: 'a bounded parsed ADIF log is required.' };
+  }
+  const valid = v => /^\d{8}$/.test(v || '');
+  if (!valid(startDate) || !valid(endDate)) {
+    return { ok: false, reason: 'startDate and endDate must be YYYYMMDD strings.' };
+  }
+  if (startDate >= endDate) {
+    return { ok: false, reason: 'startDate must be strictly before endDate.' };
+  }
+  const count = parsed.records.filter(r => r.qsoDate > startDate && r.qsoDate < endDate).length;
+  return { ok: true, count, startDate, endDate,
+           scope: 'records strictly between the two QSO_DATE bounds (exclusive of both)' };
+}
