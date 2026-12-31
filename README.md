@@ -4,7 +4,7 @@ A local-first ADIF log differ for amateur radio. It parses two bounded ADIF (`.a
 
 ## Current status
 
-Research prototype 0.2.0. The core parser, the differ and the browser page have been exercised with deterministic synthetic fixtures and a stub-document test suite. This is not a claim of a completed project, contest-grade log auditing, or approved reward hours.
+Research prototype 4.1.0. The core parser, the differ and the browser page have been exercised with deterministic synthetic fixtures and a stub-document test suite. This is not a claim of a completed project, contest-grade log auditing, or approved reward hours.
 
 ## What it does
 
@@ -433,3 +433,14 @@ stringify round trip (test pinned).
 
 `npm test` runs 134 tests (the 132 prior plus two JSON tests). Deterministic comparisons of
 entered parsed records - not contact verification, on-air evidence or award credit.
+
+## 4.1.0 deployment and page-structure tests
+
+New page-level tests pin that the deploy workflow runs the test suite and publishes the
+assembled site, that the page mounts the differ, changed-fields and summary panels, and
+that the README states the same prototype version as `package.json` — a real catch: the
+README still said 0.2.0 while the package was at 4.0.0, now synchronized.
+
+`npm test` runs 136 tests (the 134 prior plus two deploy/page tests). Deterministic
+comparisons of entered parsed records - not contact verification, on-air evidence or award
+credit.
