@@ -202,3 +202,13 @@ coercion.
 
 `npm test` runs 70 tests (the 67 prior plus three gap tests). Deterministic comparisons of
 entered parsed records - not contact verification, on-air evidence or award credit.
+
+## 1.7.0 daily contact histogram
+
+`dailyHistogram` counts contacts per UTC date over the accepted log, sorted by date, with
+the total record count and the number of active days. Invalid parsed logs are rejected
+without coercion.
+
+`npm test` runs 72 tests (the 70 prior plus two histogram tests). Deterministic
+comparisons of entered parsed records - not contact verification, on-air evidence or award
+credit.

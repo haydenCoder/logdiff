@@ -771,3 +771,19 @@ export function timeGapSummary(parsed) {
            gapStartRecord, gapEndRecord, recordCount: parsed.records.length,
            scope: 'consecutive-contact gaps in UTC over the sorted accepted records' };
 }
+
+
+export function dailyHistogram(parsed) {
+  if (parsed?.model !== 'bounded adif log' || !Array.isArray(parsed.records)) {
+    return { ok: false, reason: 'a bounded parsed ADIF log is required.' };
+  }
+  const counts = new Map();
+  for (const record of parsed.records) {
+    counts.set(record.qsoDate, (counts.get(record.qsoDate) || 0) + 1);
+  }
+  const rows = Array.from(counts.entries())
+    .map(([date, count]) => ({ date, count }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+  return { ok: true, rows, totalRecords: parsed.records.length, activeDays: rows.length,
+           scope: 'contacts per UTC date over the accepted parsed records' };
+}
