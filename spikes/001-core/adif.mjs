@@ -963,3 +963,19 @@ export function serializeAdifByBand(parsed, band, {programId = 'logdiff'} = {}) 
   return { ...out, excludedCount: parsed.records.length - kept.length,
            scope: 'band-filtered re-export of the accepted parsed log (case-insensitive match)' };
 }
+
+
+export function serializeAdifByMode(parsed, mode, {programId = 'logdiff'} = {}) {
+  if (parsed?.model !== 'bounded adif log' || !Array.isArray(parsed.records)) {
+    return { ok: false, reason: 'a bounded parsed ADIF log is required.' };
+  }
+  if (typeof mode !== 'string' || !mode.trim()) {
+    return { ok: false, reason: 'mode must be a non-empty string.' };
+  }
+  const target = mode.trim().toUpperCase();
+  const kept = parsed.records.filter(r => (r.mode || '').toUpperCase() === target);
+  const subset = { model: 'bounded adif log', records: kept };
+  const out = serializeAdif(subset, {programId});
+  return { ...out, excludedCount: parsed.records.length - kept.length,
+           scope: 'mode-filtered re-export of the accepted parsed log (case-insensitive match)' };
+}

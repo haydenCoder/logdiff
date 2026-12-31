@@ -338,3 +338,13 @@ than an error. Invalid bands and logs are rejected without coercion.
 `npm test` runs 107 tests (the 104 prior plus three band-export tests). Deterministic
 comparisons of entered parsed records - not contact verification, on-air evidence or award
 credit.
+
+## 3.1.0 per-mode ADIF export
+
+`serializeAdifByMode` re-exports only the records whose MODE matches the entered one
+case-insensitively, reporting the excluded count; no match yields an empty export rather
+than an error. Invalid modes and logs are rejected without coercion.
+
+`npm test` runs 110 tests (the 107 prior plus three mode-export tests). Deterministic
+comparisons of entered parsed records - not contact verification, on-air evidence or award
+credit.
