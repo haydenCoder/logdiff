@@ -123,3 +123,12 @@ Invalid result shapes are rejected without coercion.
 `npm test` runs 49 tests (the 46 prior plus three frequency tests). Deterministic
 comparisons of the accepted parsed logs - not contact verification, on-air evidence or
 award credit.
+
+## 0.9.0 change frequency on the page
+
+The changed-fields panel now shows the frequency histogram inline (field name with its
+count, sorted by descending count), so the most-changed fields are visible at a glance.
+
+`npm test` runs 49 tests; the frequency rendering reuses the tested core. Deterministic
+comparisons of the accepted parsed logs - not contact verification, on-air evidence or
+award credit.
