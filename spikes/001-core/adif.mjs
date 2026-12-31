@@ -848,3 +848,15 @@ export function serializeBandModeCsv(rows) {
   }
   return lines.join('\n') + '\n';
 }
+
+
+export function serializeCrossCompareCsv(rows) {
+  if (!Array.isArray(rows)) throw new TypeError('cross-compare rows are required.');
+  const header = 'scope,band,mode';
+  const lines = [header];
+  for (const row of rows) {
+    for (const v of [row.scope, row.band, row.mode]) assertCsvSafe(v, 'cross compare');
+    lines.push([row.scope, row.band, row.mode].join(','));
+  }
+  return lines.join('\n') + '\n';
+}

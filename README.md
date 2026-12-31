@@ -250,3 +250,12 @@ rejected without coercion.
 
 `npm test` runs 84 tests (the 81 prior plus three CSV tests). Deterministic comparisons of
 entered parsed records - not contact verification, on-air evidence or award credit.
+
+## 2.2.0 cross-compare CSV export
+
+`serializeCrossCompareCsv` emits the fixed-header `scope,band,mode` table from the
+cross-compare rows (onlyA / onlyB / both). Empty rows give header only; unsafe values and
+non-array input are rejected without coercion.
+
+`npm test` runs 87 tests (the 84 prior plus three CSV tests). Deterministic comparisons of
+entered parsed records - not contact verification, on-air evidence or award credit.
