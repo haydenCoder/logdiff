@@ -649,3 +649,26 @@ export function serializeAdif(parsed, {programId = 'logdiff'} = {}) {
   return { ok: true, text: lines.join('\n') + '\n', recordCount: parsed.records.length,
            scope: 'bounded deterministic re-serialization of the accepted parsed log' };
 }
+
+
+export function logDateRange(parsed, {filterDate = ''} = {}) {
+  if (parsed?.model !== 'bounded adif log' || !Array.isArray(parsed.records)) {
+    return { ok: false, reason: 'a bounded parsed ADIF log is required.' };
+  }
+  if (filterDate && !/^\d{8}$/.test(filterDate)) {
+    return { ok: false, reason: 'filterDate must be YYYYMMDD or empty.' };
+  }
+  const records = filterDate
+    ? parsed.records.filter(r => r.qsoDate === filterDate)
+    : parsed.records;
+  if (!records.length) {
+    return { ok: false, reason: 'no records' + (filterDate ? ' on ' + filterDate : '') + ' in the log.' };
+  }
+  const dates = records.map(r => r.qsoDate).sort();
+  const minDate = dates[0];
+  const maxDate = dates[dates.length - 1];
+  const toUtc = v => Date.UTC(Number(v.slice(0, 4)), Number(v.slice(4, 6)) - 1, Number(v.slice(6, 8)));
+  const spanDays = Math.round((toUtc(maxDate) - toUtc(minDate)) / 86400000);
+  return { ok: true, minDate, maxDate, spanDays, recordCount: records.length,
+           scope: 'min/max of the QSO_DATE values in the accepted parsed records' };
+}

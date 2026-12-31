@@ -153,3 +153,12 @@ record count and field values. Invalid parsed logs are rejected without coercion
 `npm test` runs 55 tests (the 52 prior plus three re-export tests). Deterministic
 comparisons of entered parsed records - not contact verification, on-air evidence or award
 credit.
+
+## 1.2.0 log date range
+
+`logDateRange` reports the minimum and maximum QSO_DATE in the accepted log (optionally
+filtered to one exact date) with the inclusive span in days and the record count. Invalid
+parsed logs and malformed filter dates are rejected without coercion.
+
+`npm test` runs 58 tests (the 55 prior plus three range tests). Deterministic comparisons
+of entered parsed records - not contact verification, on-air evidence or award credit.
