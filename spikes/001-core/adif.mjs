@@ -1057,3 +1057,11 @@ export function serializeHourlyCsv(rows) {
   const lines = rows.map(r => [String(r.hour).padStart(2, '0'), String(r.count)].join(','));
   return header + '\n' + lines.join('\n') + (lines.length ? '\n' : '');
 }
+
+
+export function serializeDailyCsv(rows) {
+  if (!Array.isArray(rows)) throw new TypeError('daily rows are required.');
+  const header = 'date,count';
+  const lines = rows.map(r => [r.date, String(r.count)].join(','));
+  return header + '\n' + lines.join('\n') + (lines.length ? '\n' : '');
+}

@@ -396,3 +396,12 @@ without coercion.
 
 `npm test` runs 124 tests (the 121 prior plus three CSV tests). Deterministic comparisons
 of entered parsed records - not contact verification, on-air evidence or award credit.
+
+## 3.7.0 daily histogram CSV
+
+`serializeDailyCsv` emits the fixed-header `date,count` table from the daily histogram
+rows in sorted order. Empty rows give header only; non-array input is rejected without
+coercion.
+
+`npm test` runs 127 tests (the 124 prior plus three CSV tests). Deterministic comparisons
+of entered parsed records - not contact verification, on-air evidence or award credit.
