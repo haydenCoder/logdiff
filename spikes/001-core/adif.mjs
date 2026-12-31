@@ -1095,3 +1095,19 @@ export function serializeModeCountsJson(rows) {
     }
   };
 }
+
+
+export function serializeHourlyJson(rows) {
+  if (!Array.isArray(rows)) return { ok: false, reason: 'hourly rows are required.' };
+  return {
+    ok: true,
+    json: {
+      schema: 'logdiff.hourly.1',
+      rows,
+      limitations: [
+        'Contacts per UTC hour over the accepted parsed records.',
+        'Not contact verification, on-air evidence or award credit.'
+      ]
+    }
+  };
+}

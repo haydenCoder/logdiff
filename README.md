@@ -424,3 +424,12 @@ the JSON is stable under a stringify round trip (test pinned).
 
 `npm test` runs 132 tests (the 130 prior plus two JSON tests). Deterministic comparisons of
 entered parsed records - not contact verification, on-air evidence or award credit.
+
+## 4.0.0 hourly JSON export
+
+`serializeHourlyJson` exports the hourly histogram rows at schema `logdiff.hourly.1` with
+the honest limitation strings. Non-array input is rejected and the JSON is stable under a
+stringify round trip (test pinned).
+
+`npm test` runs 134 tests (the 132 prior plus two JSON tests). Deterministic comparisons of
+entered parsed records - not contact verification, on-air evidence or award credit.
